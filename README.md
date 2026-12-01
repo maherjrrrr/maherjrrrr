@@ -1,83 +1,53 @@
-<div align="center">
-
-<a href="https://otwoslabs.com"><img src="assets/banner.svg" alt="O2S Labs: websites and custom business systems" width="100%"></a>
-
-# Omar Ahmed Maher
-
-**Co-founder & CEO of [O2S Labs](https://otwoslabs.com), a tech solutions company · Cybersecurity & Networks student at the University of East London**
-
-[![O2S Labs](https://img.shields.io/badge/O2S%20Labs-Co--founder%20%26%20CEO-D3F23A?style=for-the-badge&labelColor=131310)](https://otwoslabs.com)
-![University of East London](https://img.shields.io/badge/University%20of%20East%20London-Student-D3F23A?style=for-the-badge&labelColor=131310)
-![Cybersecurity & Networks](https://img.shields.io/badge/Cybersecurity%20%26%20Networks-Focus-D3F23A?style=for-the-badge&labelColor=131310)
-
-</div>
-
-```text
-$ whoami
-omar-ahmed-maher
-
-$ cat focus.txt
-secure software · segmented networks · business systems
-```
-
-## About me
-
-- 🏢 Co-founder and CEO of **[O2S Labs](https://otwoslabs.com)**, a tech solutions company
-- 🎓 Studying **Cybersecurity & Networks** at the **University of East London**
-- 🔐 I like software that is secure by design: hashed passwords, locked-out guessers, role-based access, every input checked
-- 🌐 I design networks that keep teams and visitors apart, and then test that they really are
-
-## What we do at O2S Labs
-
-**[O2S Labs](https://otwoslabs.com)** is a tech solutions company based in Egypt and founded by three partners. We work with businesses in **Egypt, the UK and worldwide**.
-
-**Our focus: websites and custom business systems.** We design and build both, around how your business works.
-
-| Our focus | |
-| --- | --- |
-| 🌍 **Websites** | Designed and built around how your business works |
-| ⚙️ **Custom business systems** | Systems made for the way your business runs |
-
-**We also offer**
-
-| | |
-| --- | --- |
-| 💻 **Custom software** | Software made for your business |
-| 🛡️ **Network security** | Networks built and checked to protect your people and your data |
-| 🧭 **IT consulting** | Practical IT advice for your business |
-
-Want to work with us? Visit **[otwoslabs.com](https://otwoslabs.com)** or write to **[maher@otwoslabs.com](mailto:maher@otwoslabs.com)**.
-
-## Tech stack
-
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=java,js,html,css,nodejs,cloudflare,sqlite,git,github,linux,bash&perline=11" alt="Java, JavaScript, HTML, CSS, Node.js, Cloudflare, SQLite, Git, GitHub, Linux, Bash" />
+  <img src="assets/hero.svg" alt="Omar Ahmed Maher, CAI / LDN. I build secure software, segmented networks, business systems. Co-founder and CEO at O2S Labs, studying Cybersecurity and Networks at the University of East London." width="100%">
 </p>
 
-| Area | What I use it for |
-| --- | --- |
-| **Java 21** | Secure console applications with their own test suites, no frameworks |
-| **JavaScript, HTML, CSS** | Fast single-page web apps with Arabic and English (right-to-left) support |
-| **Cloudflare Workers + D1 (SQLite)** | Cloud back ends and databases |
-| **Node.js** | Tooling and automated browser tests |
-| **Git & GitHub** | Version control, test and live branches |
-| **Cisco Packet Tracer** | Network design and simulation |
+<p align="center">
+  <img src="assets/section-01.svg" alt="01 — About me" width="100%">
+</p>
 
-## Security and networking
+**Omar Ahmed Maher.** Co-founder and CEO of [O2S Labs](https://otwoslabs.com), a tech solutions company. I'm studying **Cybersecurity & Networks** at the **University of East London**, between Cairo and London.
 
-- **Secure software:** salted PBKDF2 password hashing, lockout after repeated wrong passwords, idle sign-out, least-privilege roles, owner-only data files, errors that never leak details
-- **Networking:** VLAN segmentation, router-on-a-stick, DHCP, NAT and ACLs, built and tested in Cisco Packet Tracer
-- **Testing:** every rule is backed by a test, and the tests are checked by breaking the rules on purpose
+I like software that is secure by design: hashed passwords, locked-out guessers, role-based access, every input checked. I also design networks that keep teams and visitors apart, and then test that they really are.
 
-## Featured project
+- **Secure software:** salted PBKDF2 password hashing, lockout after repeated wrong passwords, idle sign-out, least-privilege roles, owner-only data files, errors that never leak details.
+- **Networking:** VLAN segmentation, router-on-a-stick, DHCP, NAT and ACLs, built and tested in Cisco Packet Tracer.
+- **Testing:** every rule is backed by a test, and the tests are checked by breaking the rules on purpose.
 
-### [Trivnix ERP: a secure Java program](https://github.com/maherjrrrr/java-project)
+<p align="center">
+  <img src="assets/section-02.svg" alt="02 — What we do" width="100%">
+</p>
 
-A console version of an ERP for a travel agency: **vouchers, suppliers, agents and double-entry accounting**.
-9 roles and 17 permissions, a sign-in that locks after 5 wrong tries, and **158 tests, all passing**.
-Runs on Windows, macOS and Linux with `java Build.java run --demo`.
+<p align="center">
+  <a href="https://otwoslabs.com"><img src="assets/what-we-do.svg" alt="O2S Labs is a tech solutions company based in Egypt, working with businesses in Egypt, the UK and worldwide. Our focus: websites, and custom business systems. We also offer custom software, network security and IT consulting." width="100%"></a>
+</p>
 
-## Get in touch
+<p align="center">
+  <img src="assets/section-03.svg" alt="03 — Selected work" width="100%">
+</p>
 
-[![Website](https://img.shields.io/badge/Website-otwoslabs.com-D3F23A?style=for-the-badge&labelColor=131310)](https://otwoslabs.com)
-[![Email](https://img.shields.io/badge/Email-maher%40otwoslabs.com-D3F23A?style=for-the-badge&labelColor=131310)](mailto:maher@otwoslabs.com)
+<p align="center">
+  <a href="https://github.com/maherjrrrr/java-project"><img src="assets/work-featured.svg" alt="Trivnix ERP in Java: a console ERP for a travel agency with vouchers, suppliers, agents and double-entry accounting. 158 tests pass, 9 roles, 17 permissions, Java 21. Open the repository." width="100%"></a>
+</p>
+
+<p align="center">
+  <img src="assets/work-private.svg" alt="Private projects, shown as cards only: Trivnix ERP (web), O2S Labs website, Trivnix Hotels, HydroCarCare, CRM system and STRPD Finance." width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/section-04.svg" alt="04 — Stack" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/stack.svg" alt="Java 21, JavaScript, HTML and CSS, Cloudflare Workers, D1 and SQLite, Node.js, Git and GitHub, Cisco Packet Tracer, Linux and Bash." width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/section-05.svg" alt="05 — Get in touch" width="100%">
+</p>
+
+**Email:** [maher@otwoslabs.com](mailto:maher@otwoslabs.com) &nbsp;·&nbsp; **Website:** [otwoslabs.com](https://otwoslabs.com) &nbsp;·&nbsp; **Based in:** CAI / LDN
+
+<p align="center">
+  <img src="assets/footer.svg" alt="" width="100%">
+</p>

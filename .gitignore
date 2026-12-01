@@ -1,0 +1,5 @@
+source/fonts/
+node_modules/
+__pycache__/
+*.pyc
+preview/

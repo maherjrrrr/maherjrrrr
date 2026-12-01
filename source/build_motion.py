@@ -1,0 +1,210 @@
+"""Motion assets: hero.svg (typed headline + network packet), section-01..05.svg (headers), footer.svg.
+Run from this folder:  python3 build_motion.py
+All text is outlined through brand.py. Motion is CSS @keyframes only (opacity / transform), looping, calm,
+and every file has a complete static state when animation is frozen or reduced-motion is on.
+"""
+from brand import *
+from fontTools.pens.boundsPen import BoundsPen
+
+# ------------------------------------------------------------------ helpers
+EASE = "cubic-bezier(.65,0,.35,1)"          # ease-in-out, a little more pronounced than the default
+REDUCE = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+L, R = 60, 1140                              # left and right edges of every 1200 panel
+
+
+def f1(v):
+    """Compact number: one decimal at most, no trailing zeros."""
+    return ("%.1f" % v).rstrip("0").rstrip(".")
+
+
+def _bounds(face, ch):
+    bp = BoundsPen(face.gs)
+    face.gs[face._glyph(ch)].draw(bp)
+    return bp.bounds
+
+
+def lsb(face, ch, size):
+    return _bounds(face, ch)[0] * size / face.upm
+
+
+def rsb(face, ch, size):
+    b = _bounds(face, ch)
+    return (face.hmtx[face._glyph(ch)][0] - b[2]) * size / face.upm
+
+
+def ink_x(face, text, size, x, tracking=0, anchor="start"):
+    """Pen origin so that the VISIBLE ink of the line (not its side bearings) starts / ends / centres on x."""
+    w = measure(face, text, size, tracking)
+    l, r = lsb(face, text[0], size), rsb(face, text[-1], size)
+    if anchor == "start":
+        return x - l
+    if anchor == "end":
+        return x - (w - r)
+    return x - (l + w - r) / 2
+
+
+def mono(text, size, x, y, fill, anchor="start"):
+    """Mono label, ALL CAPS, tracking 0.1em, optically aligned to x."""
+    tr = size * 0.1
+    d, _ = text_d(MONO, text, size, ink_x(MONO, text, size, x, tr, anchor), y, tr)
+    return f'<path d="{d}" fill="{fill}"/>'
+
+
+def bsd(text, size, x, y, fill):
+    d, _ = text_d(BSD, text, size, ink_x(BSD, text, size, x), y)
+    return f'<path d="{d}" fill="{fill}"/>'
+
+
+def panel(w, h):
+    return f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="16" fill="{INK}" stroke="{INK2}"/>'
+
+
+def hair(y, x1=L, x2=R):
+    return f'<path d="M{x1} {f1(y)}H{x2}" stroke="{INK2}" stroke-width="1" fill="none"/>'
+
+
+# ------------------------------------------------------------------ hero
+PHRASES = ["SECURE SOFTWARE", "SEGMENTED NETWORKS", "BUSINESS SYSTEMS"]
+CYCLE, SLOT = 15.0, 5.0          # whole loop, and the share of it each phrase owns
+LEAD, STEP = 0.55, 0.16          # seconds before the first letter, seconds per typed character
+FADE_IN, HOLD_END, FADE_OUT = 0.25, 4.6, 0.3
+HS = 126                         # headline size (widest phrase + cursor must clear x=1140)
+CAP = BSD.font["OS/2"].sCapHeight * HS / BSD.upm
+CUR_W, CUR_GAP = 34, 5
+
+# vertical rhythm, solved from the bottom up so the trace keeps its air
+TRACE_Y = 518
+NODE_R, DOT_R = 12, 8
+LBL_S, TAG_S = 28, 38            # node labels are decorative (30); the role lines must stay readable on a phone (38)
+LBL_Y = TRACE_Y - NODE_R - 12
+TAG2 = LBL_Y - 0.73 * LBL_S - 44
+TAG1 = TAG2 - 45
+B2 = TAG1 - 0.73 * TAG_S - 30    # baseline of the rotating phrase
+B1 = B2 - CAP - 22               # baseline of "I BUILD"
+TOP_Y = round(B1 - CAP - 32)
+NODE_X = [100 + k * (1079 - 100) / 4 for k in range(5)]
+NODE_NAMES = ["USER", "VLAN", "ROUTER", "ACL", "SERVER"]
+TRACE_W = 2                      # 2 units: a 1-unit INK2 line disappears on a phone; set to 1 for a literal hairline
+PK_CYCLE = 10.0
+# (time in seconds, node index the packet sits at, opacity)
+PK_PTS = [(0, 0, 0), (0.5, 0, 1), (1.2, 0, 1), (2.6, 1, 1), (3.1, 1, 1), (4.5, 2, 1), (5.0, 2, 1),
+          (6.4, 3, 1), (6.9, 3, 1), (8.3, 4, 1), (9.3, 4, 1), (9.7, 4, 0), (10.0, 0, 0)]
+GHOSTS = [(0.09, 6.5, .5), (0.18, 5, .3), (0.28, 3.6, .16)]   # (delay s, radius, opacity): the short fading trail
+
+
+def typed_line(p, phrase):
+    """Letters of one phrase (each its own path with a per-letter delay), its cursor keyframes, and its right edge."""
+    x = ink_x(BSD, phrase, HS, L)
+    xs = L                                   # cursor start = where the first letter's ink will begin
+    paths, steps = [], []
+    for i, ch in enumerate(phrase):
+        if ch != " ":
+            delay = p * SLOT + LEAD + i * STEP
+            paths.append(f'<path class="l" style="animation-delay:{delay:.2f}s" d="{BSD.d(ch, HS, x, B2)}" fill="{LIME}"/>')
+        x += BSD.advance(ch, HS)
+        steps.append((p * SLOT + LEAD + i * STEP, x + CUR_GAP))
+    x_end = steps[-1][1]
+    return paths, steps, xs, x_end
+
+
+def hero():
+    base = [f".ph{{opacity:0}}.ph0{{opacity:1}}"]
+    anim = []
+    kf = []
+    pct = lambda t, c=CYCLE: f"{t / c * 100:.3f}".rstrip("0").rstrip(".")
+
+    body, widest = [], 0
+    for p, phrase in enumerate(PHRASES):
+        paths, steps, xs, x_end = typed_line(p, phrase)
+        widest = max(widest, x_end + CUR_W)
+        # phrase group fade: in, hold, out (opacity only)
+        t0 = p * SLOT
+        pts = [(0, 0)] + ([(t0, 0)] if t0 else []) + [(t0 + FADE_IN, 1), (t0 + HOLD_END, 1), (t0 + HOLD_END + FADE_OUT, 0), (CYCLE, 0)]
+        kf.append(f"@keyframes ph{p}{{" + "".join(f"{pct(t)}%{{opacity:{o}}}" for t, o in pts) + "}")
+        # block cursor: steps from letter to letter (step-end = it jumps when the letter appears)
+        cur = [f"{pct(0)}%{{transform:translateX({f1(xs - x_end)}px)}}"]
+        cur += [f"{pct(t)}%{{transform:translateX({f1(cx - x_end)}px)}}" for t, cx in steps]
+        kf.append(f"@keyframes cu{p}{{" + "".join(cur) + "}")
+        anim.append(f".ph{p}{{animation:ph{p} {CYCLE:g}s linear infinite}}.cu{p}{{animation:cu{p} {CYCLE:g}s step-end infinite}}")
+        body.append(f'<g class="ph ph{p}">' + "".join(paths) +
+                    f'<rect class="cu{p}" x="{f1(x_end)}" y="{f1(B2 - CAP)}" width="{CUR_W}" height="{f1(CAP)}" fill="{LIME}"/></g>')
+    assert widest <= R, f"widest phrase + cursor reaches x={widest:.1f}, over the right edge"
+
+    # letter appear (one shared keyframe set, per-letter delay); it stays on until after its phrase has faded out
+    kf.append("@keyframes ty{0%{opacity:0}1%{opacity:1}36.6%{opacity:1}36.7%{opacity:0}100%{opacity:0}}")
+    anim.append(f".l{{animation:ty {CYCLE:g}s linear infinite backwards}}")
+
+    # network packet: one keyframe set, the trail is the same motion started a few tenths of a second later
+    segs = []
+    for t, k, o in PK_PTS:
+        dx = NODE_X[k] - NODE_X[0]
+        segs.append(f"{pct(t, PK_CYCLE)}%{{transform:translateX({f1(dx)}px);opacity:{o}}}")
+    kf.append("@keyframes pk{" + "".join(segs) + "}")
+    anim.append(f".pk{{animation:pk {PK_CYCLE:g}s {EASE} infinite backwards}}")
+
+    css = "".join(base) + "".join(anim) + "".join(kf) + REDUCE
+
+    top = mono("OMAR AHMED MAHER", 30, L, TOP_Y, SAND) + mono("CAI / LDN", 30, R, TOP_Y, SAND, "end")
+    line1 = bsd("I BUILD", HS, L, B1, PAPER)
+    tag = (mono("CO-FOUNDER & CEO · O2S LABS", TAG_S, L, TAG1, LINE) +
+           mono("CYBERSECURITY & NETWORKS · UEL", TAG_S, L, TAG2, LINE))
+
+    trace = [f'<path d="M{L} {TRACE_Y}H{R}" stroke="{INK2}" stroke-width="{TRACE_W}" fill="none"/>']
+    for x, name in zip(NODE_X, NODE_NAMES):
+        trace.append(f'<circle cx="{f1(x)}" cy="{TRACE_Y}" r="{NODE_R}" fill="{INK}" stroke="{LINE}" stroke-width="2"/>')
+        anchor = "start" if name == "USER" else "end" if name == "SERVER" else "middle"
+        lx = L if name == "USER" else R if name == "SERVER" else x
+        trace.append(mono(name, LBL_S, lx, LBL_Y, LINE, anchor))
+    pk = []
+    for delay, r, o in GHOSTS[::-1]:
+        pk.append(f'<g class="pk" style="animation-delay:{delay}s"><circle cx="{f1(NODE_X[0])}" cy="{TRACE_Y}" r="{r}" fill="{LIME}" opacity="{o}"/></g>')
+    pk.append(f'<g class="pk"><circle cx="{f1(NODE_X[0])}" cy="{TRACE_Y}" r="{DOT_R}" fill="{LIME}"/></g>')
+
+    title = "Omar Ahmed Maher. I build secure software, segmented networks, business systems."
+    desc = ("Co-founder and CEO of O2S Labs. Cybersecurity and Networks, University of East London. "
+            "Animated: the last words of the headline rotate, and a packet travels from user to server across a network trace.")
+    svg = (svg_open(1200, 560, title, desc, css) + panel(1200, 560) + top + line1 + "".join(body) + tag +
+           "".join(trace) + "".join(pk) + "</svg>")
+    print(f"hero: widest phrase + cursor reaches x={widest:.1f} (limit {R}); cap={CAP:.1f}; B1={B1} B2={B2:.1f} TAG1={TAG1:.1f} TAG2={TAG2:.1f}")
+    return write("hero.svg", svg)
+
+
+# ------------------------------------------------------------------ section headers and footer
+MARK_W, MARK_H = 64, 5
+MARK_CYCLE = 9.0
+MARK_CSS = (f".mk{{animation:glide {MARK_CYCLE:g}s {EASE} infinite}}"
+            f"@keyframes glide{{0%,8%{{transform:translateX(0)}}46%,54%{{transform:translateX({R - L - MARK_W}px)}}92%,100%{{transform:translateX(0)}}}}")
+
+
+def marker(y):
+    """The one lime element: a short rounded bar resting at the left end of the hairline (static state)."""
+    return f'<rect class="mk" x="{L}" y="{f1(y - MARK_H / 2)}" width="{MARK_W}" height="{MARK_H}" rx="{MARK_H / 2}" fill="{LIME}"/>'
+
+
+SEC_LABEL_Y, SEC_TITLE_Y, SEC_HAIR_Y = 39, 121, 135
+
+
+def section(n, title):
+    """Section header 1200x150. ONE function for all five so titles are identical in style and alignment."""
+    num = f"{n:02d} —"
+    svg = (svg_open(1200, 150, f"{num} {title}", "", MARK_CSS + REDUCE) + panel(1200, 150) +
+           mono(num, 26, L, SEC_LABEL_Y, LINE) + bsd(title, 84, L, SEC_TITLE_Y, PAPER) +
+           hair(SEC_HAIR_Y) + marker(SEC_HAIR_Y) + "</svg>")
+    return write(f"section-{n:02d}.svg", svg)
+
+
+def footer():
+    y, ly = 28, 68
+    svg = (svg_open(1200, 90, "OMAR AHMED MAHER, CAI / LDN", "", MARK_CSS + REDUCE) + panel(1200, 90) +
+           hair(y) + marker(y) + mono("CAI / LDN", 32, L, ly, LINE) + mono("OMAR AHMED MAHER", 32, R, ly, LINE, "end") + "</svg>")
+    return write("footer.svg", svg)
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    paths = [hero()]
+    for n, t in enumerate(["ABOUT ME", "WHAT WE DO", "SELECTED WORK", "STACK", "GET IN TOUCH"], 1):
+        paths.append(section(n, t))
+    paths.append(footer())
+    ok = all([check(p) for p in paths])
+    sys.exit(0 if ok else 1)

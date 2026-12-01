@@ -2,9 +2,9 @@
 
 # Omar Ahmed Maher
 
-**Founder & CEO of O2S Labs, a tech solutions company · Cybersecurity & Networks student at the University of East London**
+**Founder & CEO of [O2S Labs](https://otwoslabs.com), a tech solutions company · Cybersecurity & Networks student at the University of East London**
 
-![O2S Labs](https://img.shields.io/badge/O2S%20Labs-Founder%20%26%20CEO-111111?style=for-the-badge)
+[![O2S Labs](https://img.shields.io/badge/O2S%20Labs-Founder%20%26%20CEO-111111?style=for-the-badge)](https://otwoslabs.com)
 ![University of East London](https://img.shields.io/badge/University%20of%20East%20London-Student-1f6feb?style=for-the-badge)
 ![Cybersecurity & Networks](https://img.shields.io/badge/Cybersecurity%20%26%20Networks-Focus-2ea44f?style=for-the-badge)
 
@@ -20,7 +20,7 @@ secure software · segmented networks · business systems
 
 ## About me
 
-- 🏢 Founder and CEO of **O2S Labs**, a tech solutions company
+- 🏢 Founder and CEO of **[O2S Labs](https://otwoslabs.com)**, a tech solutions company
 - 🎓 Studying **Cybersecurity & Networks** at the **University of East London**
 - 🔐 I like software that is secure by design: hashed passwords, locked-out guessers, role-based access, every input checked
 - 🌐 I design networks that keep teams and visitors apart, and then test that they really are
@@ -56,4 +56,5 @@ Runs on Windows, macOS and Linux with `java Build.java run --demo`.
 
 ## Get in touch
 
+[![Website](https://img.shields.io/badge/Website-otwoslabs.com-111111?style=for-the-badge)](https://otwoslabs.com)
 [![Email](https://img.shields.io/badge/Email-maher%40otwoslabs.com-111111?style=for-the-badge)](mailto:maher@otwoslabs.com)

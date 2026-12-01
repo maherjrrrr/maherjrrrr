@@ -9,9 +9,10 @@ RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
 def f1(v):
     return ("%.1f" % v).rstrip("0").rstrip(".")
 
-def T(face, text, size, x, y, fill, tracking=0, anchor="start"):
+def T(face, text, size, x, y, fill, tracking=0, anchor="start", opacity=None):
     d, w = text_d(face, text, size, x, y, tracking, anchor)
-    return f'<path d="{d}" fill="{fill}"/>'
+    op = f' fill-opacity="{opacity}"' if opacity else ""
+    return f'<path d="{d}" fill="{fill}"{op}/>'
 
 CAP = {"bsd": 0.8, "mono": 0.73}
 
@@ -35,7 +36,7 @@ TILES = [
     ("NODE.JS", ["NODE.JS"], "TOOLING"),
     ("GIT & GITHUB", ["GIT & GITHUB"], "VERSION CONTROL"),
     ("CISCO PACKET TRACER", ["CISCO PACKET", "TRACER"], "NETWORK DESIGN"),
-    ("LINUX & BASH", ["LINUX &", "BASH"], "COMMAND LINE"),
+    ("LINUX & BASH", ["LINUX & BASH"], "COMMAND LINE"),
 ]
 
 def build():
@@ -47,7 +48,7 @@ def build():
     NS, CS = 44, 26                      # name and caption sizes
     CTR = 0.8                            # caption tracking (about 0.03em): keeps "CONSOLE APPS" on one line
     inner = TW - 2 * PX
-    TH = 226
+    TH = 212
     PT, PB = 22, 24
     H = 2 * TH + GAP + 2 * PAD
     cycle = 18
@@ -80,13 +81,6 @@ def build():
         delay = -(cycle - 2 * i)
         hl.append(f'<rect class="hl{" hl0" if i == 0 else ""}" style="animation-delay:{delay}s" x="{f1(x0+1)}" y="{f1(y0+1)}" '
                   f'width="{f1(TW-2)}" height="{TH-2}" rx="11.5" fill="none" stroke="{LIME}" stroke-width="2"/>')
-    # quiet closing line in the fifth slot of the second row
-    x0 = PAD + 4 * (TW + GAP); y0 = PAD + (TH + GAP)
-    cb = TH - PB - 32
-    o.append(f'<g transform="translate({f1(x0)} {f1(y0)})">')
-    o.append(T(MONO, "AND ALWAYS", CS, PX, cb, LINE, CTR))
-    o.append(T(MONO, "LEARNING", CS, PX, cb + 32, LINE, CTR))
-    o.append("</g>")
     o.extend(hl)
     o.append("</svg>")
     print("stack: tile", round(TW, 1), "x", TH, "canvas", W, "x", H)

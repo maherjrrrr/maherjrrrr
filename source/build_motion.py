@@ -181,14 +181,15 @@ def marker(y):
     return f'<rect class="mk" x="{L}" y="{f1(y - MARK_H / 2)}" width="{MARK_W}" height="{MARK_H}" rx="{MARK_H / 2}" fill="{LIME}"/>'
 
 
-SEC_LABEL_Y, SEC_TITLE_Y, SEC_HAIR_Y = 39, 121, 135
+SEC_H = 190
+SEC_LABEL_Y, SEC_TITLE_Y, SEC_HAIR_Y = 62, 148, 168
 
 
 def section(n, title):
-    """Section header 1200x150. ONE function for all five so titles are identical in style and alignment."""
+    """Section header 1200x190. ONE function for all five so titles are identical in style and alignment."""
     num = f"{n:02d} —"
-    svg = (svg_open(1200, 150, f"{num} {title}", "", MARK_CSS + REDUCE) + panel(1200, 150) +
-           mono(num, 26, L, SEC_LABEL_Y, LINE) + bsd(title, 84, L, SEC_TITLE_Y, PAPER) +
+    svg = (svg_open(1200, SEC_H, f"{num} {title}", "", MARK_CSS + REDUCE) + panel(1200, SEC_H) +
+           mono(num, 28, L, SEC_LABEL_Y, LINE) + bsd(title, 84, L, SEC_TITLE_Y, PAPER) +
            hair(SEC_HAIR_Y) + marker(SEC_HAIR_Y) + "</svg>")
     return write(f"section-{n:02d}.svg", svg)
 

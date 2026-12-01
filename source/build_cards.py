@@ -65,12 +65,12 @@ def sweep_defs(H):
 # =================================================================== 1. FEATURED
 def featured():
     W = 1200
-    LY, TS, DS = 76, 144, 36
+    LY, TS, DS = 74, 144, 36
     ty = LY + 36 + cap(BSD, TS)
     dy = ty + 34 + cap(GEIST, DS)
     cy = dy + 48 + 30
-    H = math.ceil(cy + 48 + 40)
-    css = ("@keyframes sw{0%{transform:translateX(-300px)}58%,100%{transform:translateX(1320px)}}"
+    H = math.ceil(cy + 48 + 44)
+    css = ("@keyframes sw{0%{transform:translateX(0)}58%,100%{transform:translateX(1620px)}}"
            ".sw{animation:sw 8s ease-in-out infinite}" + RM)
     o = [svg_open(W, H, "Trivnix ERP in Java, public project",
                   "Featured public project: a console ERP for a travel agency. 158 tests pass, 9 roles, 17 permissions, Java 21.", css)]
@@ -95,15 +95,15 @@ def featured():
         s, w = chip(x, cy, label, 28, filled, padx=20, h=48, sw=2)
         o.append(s); x += w + 14
     # sweep
-    o.append(f'<g clip-path="url(#clip)"><g class="sw"><path d="M60 0H210L150 {H}H0Z" fill="url(#sg)"/></g></g>')
+    o.append(f'<g clip-path="url(#clip)"><g class="sw"><path d="M-240 0H-90L-150 {H}H-300Z" fill="url(#sg)"/></g></g>')
     o.append("</svg>")
     print("featured: H", H, "chips right edge", x - 14)
     return write("work-featured.svg", "".join(o))
 
 # =================================================================== 2. PRIVATE
 PRIVATE = [
-    ("TRIVNIX ERP (WEB)", "A web ERP for a travel agency, in Arabic and English.", ["CLOUDFLARE WORKERS", "D1", "JAVASCRIPT"]),
-    ("O2S LABS WEBSITE", "The company website.", ["ASTRO", "CLOUDFLARE WORKERS"]),
+    ("TRIVNIX ERP (WEB)", ["A web ERP for a travel agency,", "in Arabic and English."], ["CLOUDFLARE WORKERS", "D1", "JAVASCRIPT"]),
+    ("O2S LABS WEBSITE", ["The company website."], ["ASTRO", "CLOUDFLARE WORKERS"]),
     ("TRIVNIX HOTELS", None, ["WEBSITE", "API"]),
     ("HYDROCARCARE", None, ["CLOUDFLARE WORKERS"]),
     ("CRM SYSTEM", None, ["CLOUDFLARE WORKERS"]),
@@ -123,8 +123,8 @@ def private():
     CW = (W - 2 - GAP) / 2          # card width, 1px margin each side for the stroke
     PX, PT, PB = 40, 36, 32         # padding
     inner = CW - 2 * PX
-    TS, DS, CS = 78, 30, 26         # title, description, chip text sizes
-    CH, CG, CP = 40, 8, 14          # chip height, chip gap, chip padx
+    TS, DS, CS = 78, 30, 28         # title, description, chip text sizes
+    CH, CG, CP = 44, 8, 14          # chip height, chip gap, chip padx
     lab_base = PT + cap(MONO, 26)
     title_base = lab_base + 28 + cap(BSD, TS)
     cards, row_need = [], [0, 0, 0]
@@ -132,8 +132,9 @@ def private():
         assert measure(BSD, title, TS) <= inner, (title, measure(BSD, title, TS), inner)
         y, dlines, dpos = title_base, [], []
         if desc:
-            dlines = wrap(GEIST, desc, DS, inner)
-            dpos = [title_base + 18 + cap(GEIST, DS) + k * 38 for k in range(len(dlines))]
+            dlines = desc
+            assert all(measure(GEIST, l, DS) <= inner for l in dlines)
+            dpos = [title_base + 24 + cap(GEIST, DS) + k * 38 for k in range(len(dlines))]
             y = dpos[-1] + 8
         rows, cur, cw = [], [], 0
         for c in chips:
@@ -150,8 +151,9 @@ def private():
     R = 16
     css, dash_cls = "", []
     for r, H in enumerate(RH):                       # dash period divides the perimeter exactly (seamless march)
-        P = 2 * (CW - 2 - 2 * R) + 2 * (H - 2 - 2 * R) + 2 * math.pi * R
-        n = round(P / 26); per = P / n; dash = per * 0.58
+        r_, w_, h_ = R - 1.5, CW - 3, H - 3
+        P = 2 * (w_ - 2 * r_) + 2 * (h_ - 2 * r_) + 2 * math.pi * r_
+        n = round(P / 28); per = P / n; dash = per * 0.6
         css += (f".pc{r}{{stroke-dasharray:{dash:.3f} {per-dash:.3f};animation:march{r} 12s linear infinite}}"
                 f"@keyframes march{r}{{to{{stroke-dashoffset:-{per*6:.3f}}}}}")
     css += RM
@@ -165,7 +167,7 @@ def private():
         x0 = 1 + col * (CW + GAP)
         o.append(f'<g transform="translate({f1(x0)} {f1(ys[row])})">')
         o.append(rect(0, 0, CW, H, R, fill=INK))
-        o.append(rect(1, 1, CW - 2, H - 2, R - 1, stroke=INK2, sw=2, extra=f'class="pc{row}"'))
+        o.append(rect(1.5, 1.5, CW - 3, H - 3, R - 1.5, stroke=INK2, sw=3, extra=f'class="pc{row}"'))
         o.append(lock(PX, lab_base))
         o.append(T(MONO, "PRIVATE PROJECT", 26, PX + 15 + 14, lab_base, LINE, 2.6))
         o.append(T(BSD, title, TS, PX - 2, title_base, PAPER))
@@ -199,31 +201,32 @@ def what_we_do():
     ]
     FW = (RIGHT - LEFT - GAP) / 2
     FP = 32                       # focus padding
-    FTS, FDS = 76, 30
+    FTS, FDS = 72, 36
     SW_ = (RIGHT - LEFT - 2 * GAP) / 3
     SP = 26
-    STS, SDS = 46, 30
+    STS, SDS = 46, 32
     # --- vertical rhythm ---
     y = 60
-    IS = 36
+    IS = 38
     intro = ["O2S Labs is a tech solutions company based in Egypt.", "We work with businesses in Egypt, the UK and worldwide."]
-    i1 = y + cap(GEIST, IS); i2 = i1 + 50
-    lab1 = i2 + 74                      # baseline of OUR FOCUS
-    fy = lab1 + 24                      # focus panels top
+    i1 = y + cap(GEIST, IS); i2 = i1 + 52
+    lab1 = i2 + 70                      # baseline of OUR FOCUS
+    fy = lab1 + 22                      # focus panels top
     # focus panel inner layout (relative)
     num_base = FP + cap(MONO, 26)
     t1 = num_base + 28 + cap(BSD, FTS)
     t2 = t1 + FTS
-    d_first = t2 + 20 + cap(GEIST, FDS)
+    FLH, SLH = 46, 41
+    d_first = t2 + 28 + cap(GEIST, FDS)
     flines = [wrap(GEIST, f[3], FDS, FW - 2 * FP) for f in FOCUS]
-    fh = d_first + 38 * (max(len(l) for l in flines) - 1) + 10 + FP
+    fh = d_first + FLH * (max(len(l) for l in flines) - 1) + 12 + FP
     fh = math.ceil(fh)
-    lab2 = fy + fh + 38 + cap(MONO, 26)
-    sy = lab2 + 24
+    lab2 = fy + fh + 34 + cap(MONO, 26)
+    sy = lab2 + 22
     slines = [wrap(GEIST, s[1], SDS, SW_ - 2 * SP) for s in ALSO]
     s_t = SP + cap(BSD, STS)
-    s_d = s_t + 20 + cap(GEIST, SDS)
-    sh = math.ceil(s_d + 38 * (max(len(l) for l in slines) - 1) + 10 + SP)
+    s_d = s_t + 26 + cap(GEIST, SDS)
+    sh = math.ceil(s_d + SLH * (max(len(l) for l in slines) - 1) + 12 + SP)
     H = math.ceil(sy + sh + 40)
     css = (".bar{animation:bar 10s ease-in-out infinite}"
            "@keyframes bar{0%,10%{transform:scaleX(1)}48%,60%{transform:scaleX(.36)}100%{transform:scaleX(1)}}"
@@ -255,7 +258,7 @@ def what_we_do():
         for k, ln in enumerate(tl):
             o.append(T(BSD, ln, FTS, FP - 2, t1 + k * FTS, PAPER))
         for k, ln in enumerate(flines[i]):
-            o.append(T(GEIST, ln, FDS, FP, d_first + k * 38, SAND))
+            o.append(T(GEIST, ln, FDS, FP, d_first + k * FLH, SAND))
         o.append("</g>")
     for i, (tl, desc) in enumerate(ALSO):
         x0 = LEFT + i * (SW_ + GAP)
@@ -264,7 +267,7 @@ def what_we_do():
         for k, ln in enumerate(tl):
             o.append(T(BSD, ln, STS, SP - 1, s_t + k * STS, PAPER))
         for k, ln in enumerate(slines[i]):
-            o.append(T(GEIST, ln, SDS, SP, s_d + k * 38, SAND))
+            o.append(T(GEIST, ln, SDS, SP, s_d + k * SLH, LINE))
         o.append("</g>")
     o.append("</svg>")
     print("what-we-do: H", H, "focus", fh, "small", sh)

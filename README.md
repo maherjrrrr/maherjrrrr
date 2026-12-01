@@ -33,7 +33,7 @@ secure software · segmented networks · business systems
 | --- | --- |
 | 💻 **Custom software** | Software made for your business |
 | 🛡️ **Network security** | Networks built and checked to protect your people and your data |
-| 🧭 **IT consulting for small businesses** | Practical IT advice that fits a small business |
+| 🧭 **IT consulting** | Practical IT advice for your business |
 | 🌍 **Websites and systems** | Websites and business systems for companies in Egypt, the UK and worldwide |
 
 Want to work with us? Visit **[otwoslabs.com](https://otwoslabs.com)** or write to **[maher@otwoslabs.com](mailto:maher@otwoslabs.com)**.

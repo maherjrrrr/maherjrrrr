@@ -1,0 +1,59 @@
+<div align="center">
+
+# Omar Ahmed Maher
+
+**CEO of O2S Labs · Cybersecurity & Networks student at the University of East London**
+
+![O2S Labs](https://img.shields.io/badge/O2S%20Labs-CEO-111111?style=for-the-badge)
+![University of East London](https://img.shields.io/badge/University%20of%20East%20London-Student-1f6feb?style=for-the-badge)
+![Cybersecurity & Networks](https://img.shields.io/badge/Cybersecurity%20%26%20Networks-Focus-2ea44f?style=for-the-badge)
+
+</div>
+
+```text
+$ whoami
+omar-ahmed-maher
+
+$ cat focus.txt
+secure software · segmented networks · business systems
+```
+
+## About me
+
+- 🏢 Founder and CEO of **O2S Labs**
+- 🎓 Studying **Cybersecurity & Networks** at the **University of East London**
+- 🔐 I like software that is secure by design: hashed passwords, locked-out guessers, role-based access, every input checked
+- 🌐 I design networks that keep teams and visitors apart, and then test that they really are
+
+## Tech stack
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=java,js,html,css,nodejs,cloudflare,sqlite,git,github,linux,bash&perline=11" alt="Java, JavaScript, HTML, CSS, Node.js, Cloudflare, SQLite, Git, GitHub, Linux, Bash" />
+</p>
+
+| Area | What I use it for |
+| --- | --- |
+| **Java 21** | Secure console applications with their own test suites, no frameworks |
+| **JavaScript, HTML, CSS** | Fast single-page web apps with Arabic and English (right-to-left) support |
+| **Cloudflare Workers + D1 (SQLite)** | Cloud back ends and databases |
+| **Node.js** | Tooling and automated browser tests |
+| **Git & GitHub** | Version control, test and live branches |
+| **Cisco Packet Tracer** | Network design and simulation |
+
+## Security and networking
+
+- **Secure software:** salted PBKDF2 password hashing, lockout after repeated wrong passwords, idle sign-out, least-privilege roles, owner-only data files, errors that never leak details
+- **Networking:** VLAN segmentation, router-on-a-stick, DHCP, NAT and ACLs, built and tested in Cisco Packet Tracer
+- **Testing:** every rule is backed by a test, and the tests are checked by breaking the rules on purpose
+
+## Featured project
+
+### [Trivnix ERP: a secure Java program](https://github.com/maherjrrrr/java-project)
+
+A console version of an ERP for a travel agency: **vouchers, suppliers, agents and double-entry accounting**.
+9 roles and 17 permissions, a sign-in that locks after 5 wrong tries, and **158 tests, all passing**.
+Runs on Windows, macOS and Linux with `java Build.java run --demo`.
+
+## Get in touch
+
+[![Email](https://img.shields.io/badge/Email-maher%40otwoslabs.com-111111?style=for-the-badge)](mailto:maher@otwoslabs.com)

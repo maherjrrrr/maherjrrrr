@@ -43,7 +43,15 @@ I like software that is secure by design: hashed passwords, locked-out guessers,
 </p>
 
 <p align="center">
-  <img src="assets/section-05.svg" alt="05 — Get in touch" width="100%">
+  <img src="assets/section-05.svg" alt="05 — Activity" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/contributions.svg" alt="Animated contribution board for the last year: each square is a day, brighter means more contributions." width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/section-06.svg" alt="06 — Get in touch" width="100%">
 </p>
 
 **Email:** [maher@otwoslabs.com](mailto:maher@otwoslabs.com) &nbsp;·&nbsp; **Website:** [otwoslabs.com](https://otwoslabs.com) &nbsp;·&nbsp; **Based in:** CAI / LDN

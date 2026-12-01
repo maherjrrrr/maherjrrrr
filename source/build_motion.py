@@ -181,15 +181,16 @@ def marker(y):
     return f'<rect class="mk" x="{L}" y="{f1(y - MARK_H / 2)}" width="{MARK_W}" height="{MARK_H}" rx="{MARK_H / 2}" fill="{LIME}"/>'
 
 
-SEC_H = 190
-SEC_LABEL_Y, SEC_TITLE_Y, SEC_HAIR_Y = 62, 148, 168
+SEC_H = 250
+SEC_LABEL_Y, SEC_TITLE_Y, SEC_HAIR_Y = 72, 200, 226
+SEC_TITLE_SIZE = 130
 
 
 def section(n, title):
-    """Section header 1200x190. ONE function for all five so titles are identical in style and alignment."""
+    """Section header 1200x250. ONE function for all five so titles are identical in style and alignment."""
     num = f"{n:02d} —"
     svg = (svg_open(1200, SEC_H, f"{num} {title}", "", MARK_CSS + REDUCE) + panel(1200, SEC_H) +
-           mono(num, 28, L, SEC_LABEL_Y, LINE) + bsd(title, 84, L, SEC_TITLE_Y, PAPER) +
+           mono(num, 34, L, SEC_LABEL_Y, SAND) + bsd(title, SEC_TITLE_SIZE, L, SEC_TITLE_Y, PAPER) +
            hair(SEC_HAIR_Y) + marker(SEC_HAIR_Y) + "</svg>")
     return write(f"section-{n:02d}.svg", svg)
 
@@ -204,7 +205,7 @@ def footer():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     paths = [hero()]
-    for n, t in enumerate(["ABOUT ME", "WHAT WE DO", "SELECTED WORK", "STACK", "GET IN TOUCH"], 1):
+    for n, t in enumerate(["ABOUT ME", "WHAT WE DO", "SELECTED WORK", "STACK", "ACTIVITY", "GET IN TOUCH"], 1):
         paths.append(section(n, t))
     paths.append(footer())
     ok = all([check(p) for p in paths])

@@ -25,6 +25,19 @@ secure software · segmented networks · business systems
 - 🔐 I like software that is secure by design: hashed passwords, locked-out guessers, role-based access, every input checked
 - 🌐 I design networks that keep teams and visitors apart, and then test that they really are
 
+## What we do at O2S Labs
+
+**[O2S Labs](https://otwoslabs.com)** is a tech solutions company. We work with businesses in **Egypt, the UK and worldwide**.
+
+| | What we offer |
+| --- | --- |
+| 💻 **Custom software** | Software made for your business |
+| 🛡️ **Network security** | Networks built and checked to protect your people and your data |
+| 🧭 **IT consulting for small businesses** | Practical IT advice that fits a small business |
+| 🌍 **Websites and systems** | Websites and business systems for companies in Egypt, the UK and worldwide |
+
+Want to work with us? Visit **[otwoslabs.com](https://otwoslabs.com)** or write to **[maher@otwoslabs.com](mailto:maher@otwoslabs.com)**.
+
 ## Tech stack
 
 <p align="center">

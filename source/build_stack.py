@@ -1,8 +1,16 @@
 """Technology plate: stack.svg (nine tiles, 5 + 4). Run from this folder:  python3 build_stack.py
 Highlight: one lime outline steps from tile to tile (opacity only), 18 s loop, 2 s per tile. Static state: first tile lit.
 """
-import math
+import json, math
 from brand import *
+
+ICONS = json.load(open(os.path.join(HERE, 'icons.json')))['icons']
+TILE_ICONS = {
+    'JAVA 21': ['openjdk'], 'JAVASCRIPT': ['javascript'], 'HTML & CSS': ['html5', 'css'],
+    'CLOUDFLARE WORKERS': ['cloudflareworkers'], 'D1 / SQLITE': ['sqlite'], 'NODE.JS': ['nodedotjs'],
+    'GIT & GITHUB': ['git', 'github'], 'CISCO PACKET TRACER': ['cisco'], 'LINUX & BASH': ['linux', 'gnubash'],
+}
+ICON, ICON_Y = 50, 20
 
 RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
 
@@ -48,8 +56,8 @@ def build():
     NS, CS = 44, 26                      # name and caption sizes
     CTR = 0.8                            # caption tracking (about 0.03em): keeps "CONSOLE APPS" on one line
     inner = TW - 2 * PX
-    TH = 212
-    PT, PB = 22, 24
+    TH = 274
+    PT, PB = ICON_Y + ICON + 16, 24
     H = 2 * TH + GAP + 2 * PAD
     cycle = 18
     css = (".hl{opacity:0}.hl0{opacity:1}"
@@ -72,6 +80,10 @@ def build():
             assert measure(MONO, ln, CS, CTR) <= inner, (ln, measure(MONO, ln, CS, CTR), inner)
         o.append(f'<g transform="translate({f1(x0)} {f1(y0)})">')
         o.append(f'<rect x="0.5" y="0.5" width="{f1(TW-1)}" height="{TH-1}" rx="12" fill="{INK}" stroke="{INK2}" stroke-width="1"/>')
+        ix = PX
+        for slug in TILE_ICONS[name]:
+            o.append(f'<path transform="translate({f1(ix)} {ICON_Y}) scale({ICON/24:.4f})" d="{ICONS[slug]["d"]}" fill="{PAPER}"/>')
+            ix += ICON + 16
         for k, ln in enumerate(nlines):
             o.append(T(BSD, ln, NS, PX - 1, name_base1 + k * 46, PAPER))
         cb = TH - PB - (len(clines) - 1) * 32

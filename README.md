@@ -1,12 +1,14 @@
 <div align="center">
 
+<a href="https://otwoslabs.com"><img src="assets/banner.svg" alt="O2S Labs: websites and custom business systems" width="100%"></a>
+
 # Omar Ahmed Maher
 
 **Founder & CEO of [O2S Labs](https://otwoslabs.com), a tech solutions company · Cybersecurity & Networks student at the University of East London**
 
-[![O2S Labs](https://img.shields.io/badge/O2S%20Labs-Founder%20%26%20CEO-111111?style=for-the-badge)](https://otwoslabs.com)
-![University of East London](https://img.shields.io/badge/University%20of%20East%20London-Student-1f6feb?style=for-the-badge)
-![Cybersecurity & Networks](https://img.shields.io/badge/Cybersecurity%20%26%20Networks-Focus-2ea44f?style=for-the-badge)
+[![O2S Labs](https://img.shields.io/badge/O2S%20Labs-Founder%20%26%20CEO-D3F23A?style=for-the-badge&labelColor=131310)](https://otwoslabs.com)
+![University of East London](https://img.shields.io/badge/University%20of%20East%20London-Student-D3F23A?style=for-the-badge&labelColor=131310)
+![Cybersecurity & Networks](https://img.shields.io/badge/Cybersecurity%20%26%20Networks-Focus-D3F23A?style=for-the-badge&labelColor=131310)
 
 </div>
 
@@ -27,7 +29,7 @@ secure software · segmented networks · business systems
 
 ## What we do at O2S Labs
 
-**[O2S Labs](https://otwoslabs.com)** is a tech solutions company. We work with businesses in **Egypt, the UK and worldwide**.
+**[O2S Labs](https://otwoslabs.com)** is a tech solutions company based in Egypt and founded by three partners. Our focus: **websites and custom business systems**. We design and build both, around how your business works. We work with businesses in **Egypt, the UK and worldwide**.
 
 | | What we offer |
 | --- | --- |
@@ -69,5 +71,5 @@ Runs on Windows, macOS and Linux with `java Build.java run --demo`.
 
 ## Get in touch
 
-[![Website](https://img.shields.io/badge/Website-otwoslabs.com-111111?style=for-the-badge)](https://otwoslabs.com)
-[![Email](https://img.shields.io/badge/Email-maher%40otwoslabs.com-111111?style=for-the-badge)](mailto:maher@otwoslabs.com)
+[![Website](https://img.shields.io/badge/Website-otwoslabs.com-D3F23A?style=for-the-badge&labelColor=131310)](https://otwoslabs.com)
+[![Email](https://img.shields.io/badge/Email-maher%40otwoslabs.com-D3F23A?style=for-the-badge&labelColor=131310)](mailto:maher@otwoslabs.com)

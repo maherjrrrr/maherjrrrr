@@ -4,9 +4,9 @@
 
 # Omar Ahmed Maher
 
-**Founder & CEO of [O2S Labs](https://otwoslabs.com), a tech solutions company · Cybersecurity & Networks student at the University of East London**
+**Co-founder & CEO of [O2S Labs](https://otwoslabs.com), a tech solutions company · Cybersecurity & Networks student at the University of East London**
 
-[![O2S Labs](https://img.shields.io/badge/O2S%20Labs-Founder%20%26%20CEO-D3F23A?style=for-the-badge&labelColor=131310)](https://otwoslabs.com)
+[![O2S Labs](https://img.shields.io/badge/O2S%20Labs-Co--founder%20%26%20CEO-D3F23A?style=for-the-badge&labelColor=131310)](https://otwoslabs.com)
 ![University of East London](https://img.shields.io/badge/University%20of%20East%20London-Student-D3F23A?style=for-the-badge&labelColor=131310)
 ![Cybersecurity & Networks](https://img.shields.io/badge/Cybersecurity%20%26%20Networks-Focus-D3F23A?style=for-the-badge&labelColor=131310)
 
@@ -22,21 +22,29 @@ secure software · segmented networks · business systems
 
 ## About me
 
-- 🏢 Founder and CEO of **[O2S Labs](https://otwoslabs.com)**, a tech solutions company
+- 🏢 Co-founder and CEO of **[O2S Labs](https://otwoslabs.com)**, a tech solutions company
 - 🎓 Studying **Cybersecurity & Networks** at the **University of East London**
 - 🔐 I like software that is secure by design: hashed passwords, locked-out guessers, role-based access, every input checked
 - 🌐 I design networks that keep teams and visitors apart, and then test that they really are
 
 ## What we do at O2S Labs
 
-**[O2S Labs](https://otwoslabs.com)** is a tech solutions company based in Egypt and founded by three partners. Our focus: **websites and custom business systems**. We design and build both, around how your business works. We work with businesses in **Egypt, the UK and worldwide**.
+**[O2S Labs](https://otwoslabs.com)** is a tech solutions company based in Egypt and founded by three partners. We work with businesses in **Egypt, the UK and worldwide**.
 
-| | What we offer |
+**Our focus: websites and custom business systems.** We design and build both, around how your business works.
+
+| Our focus | |
+| --- | --- |
+| 🌍 **Websites** | Designed and built around how your business works |
+| ⚙️ **Custom business systems** | Systems made for the way your business runs |
+
+**We also offer**
+
+| | |
 | --- | --- |
 | 💻 **Custom software** | Software made for your business |
 | 🛡️ **Network security** | Networks built and checked to protect your people and your data |
 | 🧭 **IT consulting** | Practical IT advice for your business |
-| 🌍 **Websites and systems** | Websites and business systems for companies in Egypt, the UK and worldwide |
 
 Want to work with us? Visit **[otwoslabs.com](https://otwoslabs.com)** or write to **[maher@otwoslabs.com](mailto:maher@otwoslabs.com)**.
 

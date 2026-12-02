@@ -66,7 +66,7 @@ def hair(y, x1=RL, x2=RR):
 
 
 # ------------------------------------------------------------------ hero
-PHRASES = ["SECURE SOFTWARE", "SEGMENTED NETWORKS", "BUSINESS SYSTEMS"]
+PHRASES = ["CO-FOUNDER & CEO", "A CYBERSECURITY STUDENT", "BASED IN CAIRO & LONDON"]
 CYCLE, SLOT = 15.0, 5.0          # whole loop, and the share of it each phrase owns
 LEAD, STEP = 0.55, 0.16          # seconds before the first letter, seconds per typed character
 FADE_IN, HOLD_END, FADE_OUT = 0.25, 4.6, 0.3
@@ -148,9 +148,9 @@ def hero():
     css = "".join(base) + "".join(anim) + "".join(kf) + REDUCE
 
     top = mono("OMAR AHMED MAHER", TOP_S, L, TOP_Y, SAND) + mono("CAI / LDN", TOP_S, R, TOP_Y, SAND, "end")
-    line1 = bsd("I BUILD", HS, CX, B1, PAPER, "middle")
-    tag = (mono("CO-FOUNDER & CEO · O2S LABS", TAG_S, CX, TAG1, LINE, "middle") +
-           mono("CYBERSECURITY & NETWORKS · UEL", TAG_S, CX, TAG2, LINE, "middle"))
+    line1 = bsd("HI, I'M OMAR", HS, CX, B1, PAPER, "middle")
+    tag = (mono("O2S LABS · A TECH SOLUTIONS COMPANY", TAG_S, CX, TAG1, LINE, "middle") +
+           mono("CYBERSECURITY & NETWORKS · UNIVERSITY OF EAST LONDON", TAG_S, CX, TAG2, LINE, "middle"))
 
     trace = [f'<path d="M{L} {TRACE_Y}H{R}" stroke="{INK2}" stroke-width="{TRACE_W}" fill="none"/>']
     for x, name in zip(NODE_X, NODE_NAMES):
@@ -161,8 +161,8 @@ def hero():
         pk.append(f'<g class="pk" style="animation-delay:{delay}s"><circle cx="{f1(NODE_X[0])}" cy="{TRACE_Y}" r="{r}" fill="{LIME}" opacity="{o}"/></g>')
     pk.append(f'<g class="pk"><circle cx="{f1(NODE_X[0])}" cy="{TRACE_Y}" r="{DOT_R}" fill="{LIME}"/></g>')
 
-    title = "Omar Ahmed Maher. I build secure software, segmented networks, business systems."
-    desc = ("Co-founder and CEO of O2S Labs. Cybersecurity and Networks, University of East London. "
+    title = "Omar Ahmed Maher. Co-founder and CEO of O2S Labs, a cybersecurity student, based in Cairo and London."
+    desc = ("O2S Labs is a tech solutions company. Cybersecurity and Networks, University of East London. "
             "Animated: the last words of the headline rotate, and a packet travels from user to server across a network trace.")
     svg = (svg_open(1200, HERO_H, title, desc, css) + panel(1200, HERO_H) + top + line1 + "".join(body) + tag +
            "".join(trace) + "".join(pk) + "</svg>")

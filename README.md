@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="Omar Ahmed Maher, CAI / LDN. I build secure software, segmented networks, business systems. Co-founder and CEO at O2S Labs, studying Cybersecurity and Networks at the University of East London." width="100%">
+  <img src="assets/hero.svg" alt="Hi, I'm Omar. Co-founder and CEO of O2S Labs, a tech solutions company. A cybersecurity student at the University of East London, based in Cairo and London." width="100%">
 </p>
 
 <p align="center">

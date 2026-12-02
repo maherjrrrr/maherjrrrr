@@ -72,7 +72,7 @@
 </p>
 
 <p align="center">
-  <b>Email:</b> <a href="mailto:maher@otwoslabs.com">maher@otwoslabs.com</a> &nbsp;·&nbsp; <b>Website:</b> <a href="https://otwoslabs.com">otwoslabs.com</a> &nbsp;·&nbsp; <b>Based in:</b> CAI / LDN
+  <b>Email:</b> <a href="mailto:maher@otwoslabs.com">maher@otwoslabs.com</a> &nbsp;·&nbsp; <b>Website:</b> <a href="https://otwoslabs.com">otwoslabs.com</a> &nbsp;·&nbsp; <b>LinkedIn:</b> <a href="https://www.linkedin.com/in/omar-maher1/">omar-maher1</a> &nbsp;·&nbsp; <b>Based in:</b> CAI / LDN
 </p>
 
 <p align="center">

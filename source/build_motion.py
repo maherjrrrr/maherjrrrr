@@ -65,108 +65,130 @@ def hair(y, x1=RL, x2=RR):
     return f'<path d="M{x1} {f1(y)}H{x2}" stroke="{INK2}" stroke-width="1" fill="none"/>'
 
 
-# ------------------------------------------------------------------ hero
-PHRASES = ["CO-FOUNDER & CEO", "A CYBERSECURITY STUDENT", "BASED IN CAIRO & LONDON"]
-CYCLE, SLOT = 15.0, 5.0          # whole loop, and the share of it each phrase owns
-LEAD, STEP = 0.55, 0.16          # seconds before the first letter, seconds per typed character
-FADE_IN, HOLD_END, FADE_OUT = 0.25, 4.6, 0.3
-HS = 84                          # headline size (a third smaller than v1)
+# ------------------------------------------------------------------ hero: a code window that types itself + glitch bursts
+HS = 84
 CAP = BSD.font["OS/2"].sCapHeight * HS / BSD.upm
-CUR_W, CUR_GAP = 22, 6
+CYCLE = 20.0
+TOP_S, TOP_Y = 26, 66
+B1 = round(TOP_Y + 46 + CAP)                 # baseline of the headline
+CODE_S, PITCH = 28, 40                       # code font size and line pitch
+ADV = MONO.advance("0", CODE_S)              # mono: every character has this width
+WX, WW = 150, 900                            # window x and width (centred on 600)
+WY = B1 + 40
+TITLE_H = 48
+GUT = 70                                     # gutter (line numbers) width
+CODE_X = WX + GUT
+FIRST = WY + TITLE_H + 20                    # top of the first code line
+CPS = 0.05                                   # seconds per typed character
+START, GAP = 0.8, 0.3
+# (indent, [(text, colour, opacity)])  syntax colours come from the brand palette only
+CODE = [
+    (0, [("const ", SAND, 1), ("omar", PAPER, 1), (" = {", LINE, .6)]),
+    (2, [("role", LINE, 1), (": ", LINE, .6), ('"Co-founder & CEO"', PAPER, 1), (",", LINE, .6)]),
+    (2, [("company", LINE, 1), (": ", LINE, .6), ('"O2S Labs"', PAPER, 1), (",", LINE, .6)]),
+    (2, [("studying", LINE, 1), (": ", LINE, .6), ('"Cybersecurity & Networks"', PAPER, 1), (",", LINE, .6)]),
+    (2, [("university", LINE, 1), (": ", LINE, .6), ('"University of East London"', PAPER, 1), (",", LINE, .6)]),
+    (2, [("based", LINE, 1), (": ", LINE, .6), ('["Cairo", "London"]', PAPER, 1), (",", LINE, .6)]),
+    (0, [("};", LINE, .6)]),
+]
+WH = TITLE_H + 20 + len(CODE) * PITCH + 14
+HERO_H = WY + WH + 34
+BURSTS = [2.4, 9.3, 15.6]                    # when the headline glitches (seconds into the loop)
+# glitch pose per burst step: (time offset, slice shift, lime shift, light shift); 0 shifts everywhere at the end
+POSES = [(0, 0, -9, 8), (0.07, -6, 7, -10), (0.15, 7, -5, 6), (0.26, -3, 9, -7), (0.36, 4, -4, 3), (0.46, 0, 0, 0)]
 
-# vertical rhythm, top to bottom, all centred on x=600
-TOP_S, TAG_S, LBL_S = 26, 28, 24
-TOP_Y = 66
-B1 = round(TOP_Y + 46 + CAP)     # baseline of "I BUILD"
-B2 = round(B1 + 26 + CAP)        # baseline of the rotating phrase
-TAG1 = B2 + 62
-TAG2 = TAG1 + 44
-LBL_Y = TAG2 + 84
-NODE_R, DOT_R = 11, 7
-TRACE_Y = LBL_Y + NODE_R + 20
-HERO_H = TRACE_Y + 52
-NODE_X = [130 + k * (1070 - 130) / 4 for k in range(5)]     # symmetric about x=600
-NODE_NAMES = ["USER", "VLAN", "ROUTER", "ACL", "SERVER"]
-TRACE_W = 2
-PK_CYCLE = 10.0
-# (time in seconds, node index the packet sits at, opacity)
-PK_PTS = [(0, 0, 0), (0.5, 0, 1), (1.2, 0, 1), (2.6, 1, 1), (3.1, 1, 1), (4.5, 2, 1), (5.0, 2, 1),
-          (6.4, 3, 1), (6.9, 3, 1), (8.3, 4, 1), (9.3, 4, 1), (9.7, 4, 0), (10.0, 0, 0)]
-GHOSTS = [(0.09, 6, .5), (0.18, 4.6, .3), (0.28, 3.4, .16)]   # (delay s, radius, opacity): the short fading trail
 
-
-def typed_line(p, phrase):
-    """Letters of one phrase (each its own path with a per-letter delay), its cursor keyframes, and its right edge."""
-    x = ink_x(BSD, phrase, HS, CX, 0, "middle")      # centred by its FINAL width, so letters never shift while typing
-    xs = x + lsb(BSD, phrase[0], HS)         # cursor start = where the first letter's ink will begin
-    paths, steps = [], []
-    for i, ch in enumerate(phrase):
-        if ch != " ":
-            delay = p * SLOT + LEAD + i * STEP
-            paths.append(f'<path class="l" style="animation-delay:{delay:.2f}s" d="{BSD.d(ch, HS, x, B2)}" fill="{LIME}"/>')
-        x += BSD.advance(ch, HS)
-        steps.append((p * SLOT + LEAD + i * STEP, x + CUR_GAP))
-    x_end = steps[-1][1]
-    return paths, steps, xs, x_end
+def pc(t):
+    return f"{t / CYCLE * 100:.3f}".rstrip("0").rstrip(".")
 
 
 def hero():
-    base = [f".ph{{opacity:0}}.ph0{{opacity:1}}"]
-    anim = []
-    kf = []
-    pct = lambda t, c=CYCLE: f"{t / c * 100:.3f}".rstrip("0").rstrip(".")
+    # ---- headline glitch layers (the same outlined text, drawn four times)
+    head = "HI, I'M OMAR"
+    d, _ = text_d(BSD, head, HS, ink_x(BSD, head, HS, CX, 0, "middle"), B1)
+    top = B1 - CAP - 6
+    mid = B1 - CAP * 0.45                    # the horizontal cut line of the slice effect
+    bot = B1 + 10
+    kf, css = [], []
 
-    body, widest = [], 0
-    for p, phrase in enumerate(PHRASES):
-        paths, steps, xs, x_end = typed_line(p, phrase)
-        widest = max(widest, x_end + CUR_W)
-        # phrase group fade: in, hold, out (opacity only)
-        t0 = p * SLOT
-        pts = [(0, 0)] + ([(t0, 0)] if t0 else []) + [(t0 + FADE_IN, 1), (t0 + HOLD_END, 1), (t0 + HOLD_END + FADE_OUT, 0), (CYCLE, 0)]
-        kf.append(f"@keyframes ph{p}{{" + "".join(f"{pct(t)}%{{opacity:{o}}}" for t, o in pts) + "}")
-        # block cursor: steps from letter to letter (step-end = it jumps when the letter appears)
-        cur = [f"{pct(0)}%{{transform:translateX({f1(xs - x_end)}px)}}"]
-        cur += [f"{pct(t)}%{{transform:translateX({f1(cx - x_end)}px)}}" for t, cx in steps]
-        kf.append(f"@keyframes cu{p}{{" + "".join(cur) + "}")
-        anim.append(f".ph{p}{{animation:ph{p} {CYCLE:g}s linear infinite}}.cu{p}{{animation:cu{p} {CYCLE:g}s step-end infinite}}")
-        body.append(f'<g class="ph ph{p}">' + "".join(paths) +
-                    f'<rect class="cu{p}" x="{f1(x_end)}" y="{f1(B2 - CAP)}" width="{CUR_W}" height="{f1(CAP)}" fill="{LIME}"/></g>')
-    assert widest <= R, f"widest phrase + cursor reaches x={widest:.1f}, over the right edge"
+    def burst_kf(name, idx, rest, on_opacity=None):
+        """Keyframes holding `rest` all the time except during each burst, where the pose value for column idx plays."""
+        out = [f"0%{{transform:translateX({rest}px)" + (";opacity:0" if on_opacity is not None else "") + "}"]
+        for t0 in BURSTS:
+            for k, p in enumerate(POSES):
+                v = p[idx]
+                op = (";opacity:%s" % (1 if k < len(POSES) - 1 else 0)) if on_opacity is not None else ""
+                out.append(f"{pc(t0 + p[0])}%{{transform:translateX({v}px){op}}}")
+        out.append(f"100%{{transform:translateX({rest}px)" + (";opacity:0" if on_opacity is not None else "") + "}")
+        return f"@keyframes {name}{{" + "".join(out) + "}"
 
-    # letter appear (one shared keyframe set, per-letter delay); it stays on until after its phrase has faded out
-    kf.append("@keyframes ty{0%{opacity:0}1%{opacity:1}36.6%{opacity:1}36.7%{opacity:0}100%{opacity:0}}")
-    anim.append(f".l{{animation:ty {CYCLE:g}s linear infinite backwards}}")
+    kf += [burst_kf("gs", 1, 0), burst_kf("gl", 2, 0, True), burst_kf("gw", 3, 0, True)]
+    css += [".gs{animation:gs %gs step-end infinite}" % CYCLE,
+            ".gl{opacity:0;animation:gl %gs step-end infinite}" % CYCLE,
+            ".gw{opacity:0;animation:gw %gs step-end infinite}" % CYCLE]
+    defs = (f'<defs><clipPath id="wc"><rect x="{WX + 1}" y="{WY + 1}" width="{WW - 2}" height="{WH - 2}" rx="13"/></clipPath><clipPath id="up"><rect x="0" y="{f1(top)}" width="1200" height="{f1(mid - top)}"/></clipPath>'
+            f'<clipPath id="lo"><rect x="0" y="{f1(mid)}" width="1200" height="{f1(bot - mid)}"/></clipPath>'
+            f'<clipPath id="ba"><rect x="0" y="{f1(top)}" width="1200" height="{f1((bot - top) * 0.38)}"/></clipPath>'
+            f'<clipPath id="bb"><rect x="0" y="{f1(top + (bot - top) * 0.55)}" width="1200" height="{f1((bot - top) * 0.45)}"/></clipPath></defs>')
+    headline = (f'<g clip-path="url(#up)"><path d="{d}" fill="{PAPER}"/></g>'
+                f'<g clip-path="url(#lo)"><g class="gs"><path d="{d}" fill="{PAPER}"/></g></g>'
+                f'<g clip-path="url(#ba)"><g class="gl"><path d="{d}" fill="{LIME}"/></g></g>'
+                f'<g clip-path="url(#bb)"><g class="gw"><path d="{d}" fill="{LINE}"/></g></g>')
 
-    # network packet: one keyframe set, the trail is the same motion started a few tenths of a second later
-    segs = []
-    for t, k, o in PK_PTS:
-        dx = NODE_X[k] - NODE_X[0]
-        segs.append(f"{pct(t, PK_CYCLE)}%{{transform:translateX({f1(dx)}px);opacity:{o}}}")
-    kf.append("@keyframes pk{" + "".join(segs) + "}")
-    anim.append(f".pk{{animation:pk {PK_CYCLE:g}s {EASE} infinite backwards}}")
-
-    css = "".join(base) + "".join(anim) + "".join(kf) + REDUCE
-
-    top = mono("OMAR AHMED MAHER", TOP_S, L, TOP_Y, SAND) + mono("CAI / LDN", TOP_S, R, TOP_Y, SAND, "end")
-    line1 = bsd("HI, I'M OMAR", HS, CX, B1, PAPER, "middle")
-    tag = (mono("O2S LABS · A TECH SOLUTIONS COMPANY", TAG_S, CX, TAG1, LINE, "middle") +
-           mono("CYBERSECURITY & NETWORKS · UNIVERSITY OF EAST LONDON", TAG_S, CX, TAG2, LINE, "middle"))
-
-    trace = [f'<path d="M{L} {TRACE_Y}H{R}" stroke="{INK2}" stroke-width="{TRACE_W}" fill="none"/>']
-    for x, name in zip(NODE_X, NODE_NAMES):
-        trace.append(f'<circle cx="{f1(x)}" cy="{TRACE_Y}" r="{NODE_R}" fill="{INK}" stroke="{LINE}" stroke-width="2"/>')
-        trace.append(mono(name, LBL_S, x, LBL_Y, LINE, "middle"))
-    pk = []
-    for delay, r, o in GHOSTS[::-1]:
-        pk.append(f'<g class="pk" style="animation-delay:{delay}s"><circle cx="{f1(NODE_X[0])}" cy="{TRACE_Y}" r="{r}" fill="{LIME}" opacity="{o}"/></g>')
-    pk.append(f'<g class="pk"><circle cx="{f1(NODE_X[0])}" cy="{TRACE_Y}" r="{DOT_R}" fill="{LIME}"/></g>')
-
+    # ---- code window
+    win = [f'<rect x="{WX + .5}" y="{WY + .5}" width="{WW - 1}" height="{WH - 1}" rx="14" fill="{INK}" stroke="{INK2}"/>',
+           hair(WY + TITLE_H, WX + 1, WX + WW - 1).replace(INK2, INK2)]
+    for k in range(3):
+        win.append(f'<circle cx="{WX + 28 + k * 22}" cy="{WY + TITLE_H / 2}" r="6" fill="{INK2}"/>')
+    win.append(mono("OMAR.JS", 22, CX, WY + TITLE_H / 2 + 8, LINE, "middle"))
+    win.append(f'<path d="M{WX + GUT - 14} {WY + TITLE_H + 12}V{WY + WH - 12}" stroke="{INK2}" stroke-width="1.5"/>')
+    code, covers, curs = [], [], []
+    t = START
+    last = len(CODE) - 1
+    for k, (indent, parts) in enumerate(CODE):
+        base = FIRST + k * PITCH + 26                      # baseline
+        nchars = sum(len(p[0]) for p in parts)
+        x = CODE_X + indent * ADV
+        # line number
+        win.append(mono(f"{k + 1}", 24, WX + GUT - 30, base, LINE, "end").replace('fill="%s"' % LINE, 'fill="%s" opacity=".5"' % LINE))
+        px = x
+        for text, col, op in parts:
+            dd, _ = text_d(MONO, text, CODE_S, px, base)
+            code.append(f'<path d="{dd}" fill="{col}"' + (f' opacity="{op}"' if op != 1 else "") + "/>")
+            px += len(text) * ADV
+        w = nchars * ADV
+        t0, t1 = t, t + nchars * CPS
+        t = t1 + GAP
+        # cover (hides the line until typed), cursor, and their keyframes
+        covers.append(f'<rect class="cv{k}" x="{f1(x)}" y="{FIRST + k * PITCH}" width="{f1(w + 6)}" height="{PITCH}" fill="{INK}"/>')
+        curs.append(f'<g class="co{k}"><rect class="cu{k}" x="{f1(x)}" y="{FIRST + k * PITCH + 5}" width="{f1(ADV * .7)}" height="{CODE_S - 2}" fill="{LIME}"/></g>')
+        kf.append(f"@keyframes cv{k}{{0%{{transform:translateX(0)}}{pc(t0)}%{{transform:translateX(0)}}{pc(t1)}%{{transform:translateX({f1(w)}px)}}100%{{transform:translateX({f1(w)}px)}}}}")
+        kf.append(f"@keyframes cu{k}{{0%{{transform:translateX(0)}}{pc(t0)}%{{transform:translateX(0)}}{pc(t1)}%{{transform:translateX({f1(w)}px)}}100%{{transform:translateX({f1(w)}px)}}}}")
+        if k < last:
+            kf.append(f"@keyframes co{k}{{0%{{opacity:0}}{pc(t0)}%{{opacity:1}}{pc(t1 + GAP * .5)}%{{opacity:0}}100%{{opacity:0}}}}")
+        else:                                              # last line keeps a blinking cursor until the window fades
+            pts = [f"0%{{opacity:0}}{pc(t0)}%{{opacity:1}}{pc(t1)}%{{opacity:1}}"]
+            tt, on = t1, 1
+            while tt < CYCLE * .90:
+                tt += .5; on = 1 - on
+                pts.append(f"{pc(tt)}%{{opacity:{on}}}")
+            pts.append("100%{opacity:0}")
+            kf.append(f"@keyframes co{k}{{" + "".join(pts) + "}")
+        css.append(f".cv{k}{{transform:translateX({f1(w)}px);animation:cv{k} {CYCLE:g}s steps({nchars},end) infinite}}"
+                   f".cu{k}{{animation:cu{k} {CYCLE:g}s steps({nchars},end) infinite}}"
+                   f".co{k}{{opacity:0;animation:co{k} {CYCLE:g}s step-end infinite}}")
+    done = t
+    kf.append("@keyframes fd{0%,90%{opacity:1}97%,100%{opacity:0}}")
+    css.append(f".fd{{animation:fd {CYCLE:g}s ease-in-out infinite}}")
+    assert done < CYCLE * .86, f"typing ends at {done:.1f}s, too late for a {CYCLE:g}s loop"
+    css_all = "".join(css) + "".join(kf) + REDUCE
+    topline = mono("OMAR AHMED MAHER", TOP_S, L, TOP_Y, SAND) + mono("CAI / LDN", TOP_S, R, TOP_Y, SAND, "end")
     title = "Omar Ahmed Maher. Co-founder and CEO of O2S Labs, a cybersecurity student, based in Cairo and London."
-    desc = ("O2S Labs is a tech solutions company. Cybersecurity and Networks, University of East London. "
-            "Animated: the last words of the headline rotate, and a packet travels from user to server across a network trace.")
-    svg = (svg_open(1200, HERO_H, title, desc, css) + panel(1200, HERO_H) + top + line1 + "".join(body) + tag +
-           "".join(trace) + "".join(pk) + "</svg>")
-    print(f"hero: widest phrase + cursor reaches x={widest:.1f} (limit {R}); cap={CAP:.1f}; B1={B1} B2={B2:.1f} TAG1={TAG1:.1f} TAG2={TAG2:.1f}")
+    desc = ("A code window types out facts about Omar: co-founder and CEO of O2S Labs, studying Cybersecurity and Networks "
+            "at the University of East London, based in Cairo and London. The headline glitches briefly now and then.")
+    svg = (svg_open(1200, HERO_H, title, desc, css_all) + defs + panel(1200, HERO_H) + topline + headline +
+           '<g class="fd">' + "".join(win) + '<g clip-path="url(#wc)">' + "".join(code) + "".join(covers) + "".join(curs) + "</g></g></svg>")
+    print(f"hero: H={HERO_H}, window {WW}x{WH}, typing ends at {done:.1f}s of {CYCLE:g}s")
     return write("hero.svg", svg)
 
 

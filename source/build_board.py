@@ -73,7 +73,8 @@ def build(data_path=None):
     for c in range(n, EXIT + 1):
         route.append((c, row))
     last = len(route) - 1
-    STEP = 0.075                                        # seconds per square
+    STEP = max(0.045, min(0.075, 13.0 / (last + LMAX)))   # faster when the year is busy, so the loop stays under about 20 s
+    STEP = round(STEP, 4)                                         # seconds per square
     H0 = LMAX                                          # head index at the start of its animation (so no segment needs a negative index)
 
     def cellpos(c, r_):
@@ -90,7 +91,7 @@ def build(data_path=None):
     keep = [0] + [m for m in range(1, len(ks) - 1) if (pts[m][0] - pts[m-1][0], pts[m][1] - pts[m-1][1]) != (pts[m+1][0] - pts[m][0], pts[m+1][1] - pts[m][1])] + [len(ks) - 1]
     D = (H0 + last) * STEP
     CYC = round(D + 1.4, 1)
-    pct = lambda t: ("%.3f" % (t / CYC * 100)).rstrip("0").rstrip(".")
+    pct = lambda t: ("%.2f" % (t / CYC * 100)).rstrip("0").rstrip(".")
     walk = "".join(f"{pct(k * STEP)}%{{transform:translate({f1(cellpos(*pts[k])[0])}px,{f1(cellpos(*pts[k])[1])}px)}}" for k in keep)
     kf = [f"@keyframes walk{{{walk}}}"]
     css = [f".sg{{animation:walk {CYC:g}s linear infinite}}.vg{{opacity:0}}"]
@@ -107,8 +108,9 @@ def build(data_path=None):
     for m, (t, cc) in enumerate(eaten):
         x, y = active[cc]
         kf.append(f"@keyframes e{m}{{0%,{pct(t)}%{{opacity:0}}{pct(t + .01)}%,{R}%{{opacity:1}}100%{{opacity:0}}}}")
-        covers.append(f'<rect class="ec" style="animation:e{m} {CYC:g}s linear infinite" x="{f1(x - .7)}" y="{f1(y - .7)}" width="{f1(cell + 1.4)}" height="{f1(cell + 1.4)}" rx="{r + .7}" fill="{INK2}" opacity="0"/>')
-    css.append(".ec{opacity:0}")
+        covers.append(f'<use class="ec" style="animation-name:e{m}" href="#k" x="{f1(x)}" y="{f1(y)}"/>')
+    css.append(f".ec{{opacity:0;animation-duration:{CYC:g}s;animation-timing-function:linear;animation-iteration-count:infinite}}")
+    defs_k = f'<rect id="k" x="-.7" y="-.7" width="{f1(cell + 1.4)}" height="{f1(cell + 1.4)}" rx="{r + .7}" fill="{INK2}"/>'
     # segments: j = 0 is the head. j < 3 exist from the start; segment j >= 3 appears when the (j-2)th square is eaten.
     segs = []
     t_end = last * STEP
@@ -129,6 +131,7 @@ def build(data_path=None):
         segs.append(f'<g class="vg" style="{vis if j >= 3 else "animation:alive " + f"{CYC:g}s linear infinite"}">'
                     f'<rect class="sg" style="animation-delay:-{f1((H0 - j) * STEP)}s" x="{f1(off)}" y="{f1(off)}" width="{f1(size)}" height="{f1(size)}" rx="{r}" fill="{col}"/></g>')
     kf.append("@keyframes alive{0%,100%{opacity:1}}")
+    defs = defs.replace("</defs>", defs_k + "</defs>")
     out.append("".join(covers))
     out.append("".join(reversed(segs)))                # tail first, so the head is drawn on top
 

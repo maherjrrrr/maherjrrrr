@@ -19,18 +19,16 @@ def build(data_path=None):
     last = max(d["date"] for w in weeks for d in w["days"])
     updated = datetime.date.fromisoformat(data.get("updated", last))
     n = len(weeks)
-    gx0, gx1 = PAD, W - PAD
-    pitch = (gx1 - gx0) / n; cell = pitch - 4.4; r = 3.2
-    gy0 = 222; rowp = pitch
-    H = int(gy0 + 7 * rowp + 96)
+    gx0, gx1 = 84, W - 84
+    pitch = (gx1 - gx0) / n; cell = pitch - 4.2; r = 3
+    gy0 = 168; rowp = pitch
+    H = int(gy0 + 7 * rowp + 92)
 
     out = []
-    # --- header row: big number + label, updated date
-    num_d, num_w = text_d(BSD, f"{total:,}", 120, PAD, 138)
-    lab1, _ = text_d(MONO, "CONTRIBUTIONS", 30, PAD + num_w + 28, 96, 3)
-    lab2, _ = text_d(MONO, "IN THE LAST YEAR", 30, PAD + num_w + 28, 138, 3)
-    upd, _ = text_d(MONO, "UPDATED " + f"{updated.day} {MONTHS[updated.month-1]} {updated.year}", 26, W - PAD, 138, 2.6, "end")
-    out.append(f'<path d="{num_d}" fill="{PAPER}"/><path d="{lab1}" fill="{LINE}"/><path d="{lab2}" fill="{LINE}"/><path d="{upd}" fill="{LINE}" opacity=".75"/>')
+    # --- centred header: big number, then its label
+    num_d, num_w = text_d(BSD, f"{total:,}", 76, 600, 82, 0, "middle")
+    lab, _ = text_d(MONO, "CONTRIBUTIONS IN THE LAST YEAR", 24, 600, 116, 2.4, "middle")
+    out.append(f'<path d="{num_d}" fill="{PAPER}"/><path d="{lab}" fill="{LINE}"/>')
     # --- month labels above the grid
     seen = None
     for i, w in enumerate(weeks):
@@ -40,7 +38,7 @@ def build(data_path=None):
             if i == 0 and n > 3 and datetime.date.fromisoformat(weeks[1]["days"][0]["date"]).month != d0.month:
                 continue                      # the first week already belongs to the next month's label
             if i <= n - 3:
-                md, _ = text_d(MONO, MONTHS[d0.month - 1], 24, gx0 + i * pitch, gy0 - 22, 2.4)
+                md, _ = text_d(MONO, MONTHS[d0.month - 1], 24, gx0 + i * pitch, gy0 - 18, 2.4)
                 out.append(f'<path d="{md}" fill="{LINE}" opacity=".8"/>')
     # --- static cells (every cell once) via <use>
     defs = f'<defs><rect id="c" width="{f1(cell)}" height="{f1(cell)}" rx="{r}"/></defs>'
@@ -58,17 +56,21 @@ def build(data_path=None):
                 base.append(f'<use href="#c" x="{f1(x)}" y="{f1(y)}" fill="{LIME}" opacity="{LEVEL_OPACITY[lv]}"/>')
                 lit.append(f'<use class="a" href="#c" x="{f1(x)}" y="{f1(y)}" fill="{LIME}" style="animation-delay:{delay}s"/>')
     out.append("".join(base)); out.append("".join(wave)); out.append("".join(lit))
-    gh = 7 * rowp - 4.4
+    gh = 7 * rowp - 4.2
     out.append(f'<rect class="scan" x="{gx0 - 3}" y="{f1(gy0 - 8)}" width="3" height="{f1(gh + 16)}" rx="1.5" fill="{LIME}"/>')
-    # --- legend
-    lx = W - PAD
-    leg, _ = text_d(MONO, "MORE", 24, lx, H - 30, 2.4, "end"); out.append(f'<path d="{leg}" fill="{LINE}" opacity=".8"/>')
-    mw = measure(MONO, "MORE", 24, 2.4); x = lx - mw - 16
-    for lv in (4, 3, 2, 1, 0):
-        x -= cell + 4.4
+    # --- legend, centred: LESS [cells] MORE, with the update date under it
+    lw = measure(MONO, "LESS", 24, 2.4) + 16 + 5 * (cell + 4.2) - 4.2 + 16 + measure(MONO, "MORE", 24, 2.4)
+    x = 600 - lw / 2; ly = H - 54
+    ld, _ = text_d(MONO, "LESS", 24, x, ly, 2.4); out.append(f'<path d="{ld}" fill="{LINE}" opacity=".8"/>')
+    x += measure(MONO, "LESS", 24, 2.4) + 16
+    for lv in (0, 1, 2, 3, 4):
         fill, op = (INK2, 1) if lv == 0 else (LIME, LEVEL_OPACITY[lv])
-        out.append(f'<use href="#c" x="{f1(x)}" y="{H - 30 - cell + 2}" fill="{fill}" opacity="{op}"/>')
-    ld, _ = text_d(MONO, "LESS", 24, x - 16, H - 30, 2.4, "end"); out.append(f'<path d="{ld}" fill="{LINE}" opacity=".8"/>')
+        out.append(f'<use href="#c" x="{f1(x)}" y="{f1(ly - cell + 2)}" fill="{fill}" opacity="{op}"/>')
+        x += cell + 4.2
+    x += 12
+    md, _ = text_d(MONO, "MORE", 24, x, ly, 2.4); out.append(f'<path d="{md}" fill="{LINE}" opacity=".8"/>')
+    upd, _ = text_d(MONO, "UPDATED " + f"{updated.day} {MONTHS[updated.month-1]} {updated.year}", 22, 600, H - 18, 2.2, "middle")
+    out.append(f'<path d="{upd}" fill="{LINE}" opacity=".6"/>')
 
     sweep_end = n * 0.1 / CYCLE * 100          # percent of the cycle in which the scan line crosses the board
     css = (f".g{{animation:gl {CYCLE}s ease-in-out infinite;opacity:0}}.a{{animation:ac {CYCLE}s ease-in-out infinite;opacity:0}}"

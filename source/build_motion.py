@@ -10,6 +10,8 @@ from fontTools.pens.boundsPen import BoundsPen
 EASE = "cubic-bezier(.65,0,.35,1)"          # ease-in-out, a little more pronounced than the default
 REDUCE = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 L, R = 60, 1140                              # left and right edges of every 1200 panel
+CX = 600                                     # everything is centred on this line
+RL, RR = 480, 720                            # the short centred rule under every title
 
 
 def f1(v):
@@ -50,8 +52,8 @@ def mono(text, size, x, y, fill, anchor="start"):
     return f'<path d="{d}" fill="{fill}"/>'
 
 
-def bsd(text, size, x, y, fill):
-    d, _ = text_d(BSD, text, size, ink_x(BSD, text, size, x), y)
+def bsd(text, size, x, y, fill, anchor="start"):
+    d, _ = text_d(BSD, text, size, ink_x(BSD, text, size, x, 0, anchor), y)
     return f'<path d="{d}" fill="{fill}"/>'
 
 
@@ -59,7 +61,7 @@ def panel(w, h):
     return f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="16" fill="{INK}" stroke="{INK2}"/>'
 
 
-def hair(y, x1=L, x2=R):
+def hair(y, x1=RL, x2=RR):
     return f'<path d="M{x1} {f1(y)}H{x2}" stroke="{INK2}" stroke-width="1" fill="none"/>'
 
 
@@ -68,34 +70,35 @@ PHRASES = ["SECURE SOFTWARE", "SEGMENTED NETWORKS", "BUSINESS SYSTEMS"]
 CYCLE, SLOT = 15.0, 5.0          # whole loop, and the share of it each phrase owns
 LEAD, STEP = 0.55, 0.16          # seconds before the first letter, seconds per typed character
 FADE_IN, HOLD_END, FADE_OUT = 0.25, 4.6, 0.3
-HS = 126                         # headline size (widest phrase + cursor must clear x=1140)
+HS = 84                          # headline size (a third smaller than v1)
 CAP = BSD.font["OS/2"].sCapHeight * HS / BSD.upm
-CUR_W, CUR_GAP = 34, 5
+CUR_W, CUR_GAP = 22, 6
 
-# vertical rhythm, solved from the bottom up so the trace keeps its air
-TRACE_Y = 518
-NODE_R, DOT_R = 12, 8
-LBL_S, TAG_S = 28, 38            # node labels are decorative (30); the role lines must stay readable on a phone (38)
-LBL_Y = TRACE_Y - NODE_R - 12
-TAG2 = LBL_Y - 0.73 * LBL_S - 44
-TAG1 = TAG2 - 45
-B2 = TAG1 - 0.73 * TAG_S - 30    # baseline of the rotating phrase
-B1 = B2 - CAP - 22               # baseline of "I BUILD"
-TOP_Y = round(B1 - CAP - 32)
-NODE_X = [100 + k * (1079 - 100) / 4 for k in range(5)]
+# vertical rhythm, top to bottom, all centred on x=600
+TOP_S, TAG_S, LBL_S = 26, 28, 24
+TOP_Y = 66
+B1 = round(TOP_Y + 46 + CAP)     # baseline of "I BUILD"
+B2 = round(B1 + 26 + CAP)        # baseline of the rotating phrase
+TAG1 = B2 + 62
+TAG2 = TAG1 + 44
+LBL_Y = TAG2 + 84
+NODE_R, DOT_R = 11, 7
+TRACE_Y = LBL_Y + NODE_R + 20
+HERO_H = TRACE_Y + 52
+NODE_X = [130 + k * (1070 - 130) / 4 for k in range(5)]     # symmetric about x=600
 NODE_NAMES = ["USER", "VLAN", "ROUTER", "ACL", "SERVER"]
-TRACE_W = 2                      # 2 units: a 1-unit INK2 line disappears on a phone; set to 1 for a literal hairline
+TRACE_W = 2
 PK_CYCLE = 10.0
 # (time in seconds, node index the packet sits at, opacity)
 PK_PTS = [(0, 0, 0), (0.5, 0, 1), (1.2, 0, 1), (2.6, 1, 1), (3.1, 1, 1), (4.5, 2, 1), (5.0, 2, 1),
           (6.4, 3, 1), (6.9, 3, 1), (8.3, 4, 1), (9.3, 4, 1), (9.7, 4, 0), (10.0, 0, 0)]
-GHOSTS = [(0.09, 6.5, .5), (0.18, 5, .3), (0.28, 3.6, .16)]   # (delay s, radius, opacity): the short fading trail
+GHOSTS = [(0.09, 6, .5), (0.18, 4.6, .3), (0.28, 3.4, .16)]   # (delay s, radius, opacity): the short fading trail
 
 
 def typed_line(p, phrase):
     """Letters of one phrase (each its own path with a per-letter delay), its cursor keyframes, and its right edge."""
-    x = ink_x(BSD, phrase, HS, L)
-    xs = L                                   # cursor start = where the first letter's ink will begin
+    x = ink_x(BSD, phrase, HS, CX, 0, "middle")      # centred by its FINAL width, so letters never shift while typing
+    xs = x + lsb(BSD, phrase[0], HS)         # cursor start = where the first letter's ink will begin
     paths, steps = [], []
     for i, ch in enumerate(phrase):
         if ch != " ":
@@ -144,17 +147,15 @@ def hero():
 
     css = "".join(base) + "".join(anim) + "".join(kf) + REDUCE
 
-    top = mono("OMAR AHMED MAHER", 30, L, TOP_Y, SAND) + mono("CAI / LDN", 30, R, TOP_Y, SAND, "end")
-    line1 = bsd("I BUILD", HS, L, B1, PAPER)
-    tag = (mono("CO-FOUNDER & CEO · O2S LABS", TAG_S, L, TAG1, LINE) +
-           mono("CYBERSECURITY & NETWORKS · UEL", TAG_S, L, TAG2, LINE))
+    top = mono("OMAR AHMED MAHER", TOP_S, L, TOP_Y, SAND) + mono("CAI / LDN", TOP_S, R, TOP_Y, SAND, "end")
+    line1 = bsd("I BUILD", HS, CX, B1, PAPER, "middle")
+    tag = (mono("CO-FOUNDER & CEO · O2S LABS", TAG_S, CX, TAG1, LINE, "middle") +
+           mono("CYBERSECURITY & NETWORKS · UEL", TAG_S, CX, TAG2, LINE, "middle"))
 
     trace = [f'<path d="M{L} {TRACE_Y}H{R}" stroke="{INK2}" stroke-width="{TRACE_W}" fill="none"/>']
     for x, name in zip(NODE_X, NODE_NAMES):
         trace.append(f'<circle cx="{f1(x)}" cy="{TRACE_Y}" r="{NODE_R}" fill="{INK}" stroke="{LINE}" stroke-width="2"/>')
-        anchor = "start" if name == "USER" else "end" if name == "SERVER" else "middle"
-        lx = L if name == "USER" else R if name == "SERVER" else x
-        trace.append(mono(name, LBL_S, lx, LBL_Y, LINE, anchor))
+        trace.append(mono(name, LBL_S, x, LBL_Y, LINE, "middle"))
     pk = []
     for delay, r, o in GHOSTS[::-1]:
         pk.append(f'<g class="pk" style="animation-delay:{delay}s"><circle cx="{f1(NODE_X[0])}" cy="{TRACE_Y}" r="{r}" fill="{LIME}" opacity="{o}"/></g>')
@@ -163,42 +164,43 @@ def hero():
     title = "Omar Ahmed Maher. I build secure software, segmented networks, business systems."
     desc = ("Co-founder and CEO of O2S Labs. Cybersecurity and Networks, University of East London. "
             "Animated: the last words of the headline rotate, and a packet travels from user to server across a network trace.")
-    svg = (svg_open(1200, 560, title, desc, css) + panel(1200, 560) + top + line1 + "".join(body) + tag +
+    svg = (svg_open(1200, HERO_H, title, desc, css) + panel(1200, HERO_H) + top + line1 + "".join(body) + tag +
            "".join(trace) + "".join(pk) + "</svg>")
     print(f"hero: widest phrase + cursor reaches x={widest:.1f} (limit {R}); cap={CAP:.1f}; B1={B1} B2={B2:.1f} TAG1={TAG1:.1f} TAG2={TAG2:.1f}")
     return write("hero.svg", svg)
 
 
 # ------------------------------------------------------------------ section headers and footer
-MARK_W, MARK_H = 64, 5
+MARK_W, MARK_H = 48, 4
 MARK_CYCLE = 9.0
 MARK_CSS = (f".mk{{animation:glide {MARK_CYCLE:g}s {EASE} infinite}}"
-            f"@keyframes glide{{0%,8%{{transform:translateX(0)}}46%,54%{{transform:translateX({R - L - MARK_W}px)}}92%,100%{{transform:translateX(0)}}}}")
+            f"@keyframes glide{{0%,8%{{transform:translateX(0)}}46%,54%{{transform:translateX({RR - RL - MARK_W}px)}}92%,100%{{transform:translateX(0)}}}}")
 
 
 def marker(y):
-    """The one lime element: a short rounded bar resting at the left end of the hairline (static state)."""
-    return f'<rect class="mk" x="{L}" y="{f1(y - MARK_H / 2)}" width="{MARK_W}" height="{MARK_H}" rx="{MARK_H / 2}" fill="{LIME}"/>'
+    """The one lime element: a short rounded bar that glides along the centred rule (static state: at its left end)."""
+    return f'<rect class="mk" x="{RL}" y="{f1(y - MARK_H / 2)}" width="{MARK_W}" height="{MARK_H}" rx="{MARK_H / 2}" fill="{LIME}"/>'
 
 
-SEC_H = 250
-SEC_LABEL_Y, SEC_TITLE_Y, SEC_HAIR_Y = 72, 200, 226
-SEC_TITLE_SIZE = 130
+SEC_H = 160
+SEC_LABEL_Y, SEC_TITLE_Y, SEC_HAIR_Y = 50, 118, 138
+SEC_TITLE_SIZE = 64
+SEC_LABEL_SIZE = 26
 
 
 def section(n, title):
-    """Section header 1200x250. ONE function for all five so titles are identical in style and alignment."""
+    """Section header 1200x160, centred: number, title, short rule. ONE function for all so every title is identical."""
     num = f"{n:02d} —"
     svg = (svg_open(1200, SEC_H, f"{num} {title}", "", MARK_CSS + REDUCE) + panel(1200, SEC_H) +
-           mono(num, 34, L, SEC_LABEL_Y, SAND) + bsd(title, SEC_TITLE_SIZE, L, SEC_TITLE_Y, PAPER) +
+           mono(num, SEC_LABEL_SIZE, CX, SEC_LABEL_Y, SAND, "middle") + bsd(title, SEC_TITLE_SIZE, CX, SEC_TITLE_Y, PAPER, "middle") +
            hair(SEC_HAIR_Y) + marker(SEC_HAIR_Y) + "</svg>")
     return write(f"section-{n:02d}.svg", svg)
 
 
 def footer():
-    y, ly = 28, 68
-    svg = (svg_open(1200, 90, "OMAR AHMED MAHER, CAI / LDN", "", MARK_CSS + REDUCE) + panel(1200, 90) +
-           hair(y) + marker(y) + mono("CAI / LDN", 32, L, ly, LINE) + mono("OMAR AHMED MAHER", 32, R, ly, LINE, "end") + "</svg>")
+    y, ly = 26, 66
+    svg = (svg_open(1200, 88, "CAI / LDN · OMAR AHMED MAHER", "", MARK_CSS + REDUCE) + panel(1200, 88) +
+           hair(y) + marker(y) + mono("CAI / LDN  ·  OMAR AHMED MAHER", 26, CX, ly, LINE, "middle") + "</svg>")
     return write("footer.svg", svg)
 
 

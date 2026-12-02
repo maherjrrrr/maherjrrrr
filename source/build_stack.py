@@ -7,10 +7,9 @@ from brand import *
 ICONS = json.load(open(os.path.join(HERE, 'icons.json')))['icons']
 TILE_ICONS = {
     'JAVA 21': ['openjdk'], 'JAVASCRIPT': ['javascript'], 'HTML & CSS': ['html5', 'css'],
-    'CLOUDFLARE WORKERS': ['cloudflareworkers'], 'D1 / SQLITE': ['sqlite'], 'NODE.JS': ['nodedotjs'],
-    'GIT & GITHUB': ['git', 'github'], 'CISCO PACKET TRACER': ['cisco'], 'LINUX & BASH': ['linux', 'gnubash'],
+    'WORKERS': ['cloudflareworkers'], 'D1 / SQLITE': ['sqlite'], 'NODE.JS': ['nodedotjs'],
+    'GIT & GITHUB': ['git', 'github'], 'PACKET TRACER': ['cisco'], 'LINUX & BASH': ['linux', 'gnubash'],
 }
-ICON, ICON_Y = 50, 20
 
 RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
 
@@ -36,63 +35,72 @@ def wrap(face, text, size, maxw, tracking=0):
     return lines
 
 TILES = [
-    ("JAVA 21", ["JAVA 21"], "SECURE CONSOLE APPS"),
-    ("JAVASCRIPT", ["JAVASCRIPT"], "WEB APPS"),
-    ("HTML & CSS", ["HTML & CSS"], "INTERFACES"),
-    ("CLOUDFLARE WORKERS", ["CLOUDFLARE", "WORKERS"], "BACK ENDS"),
-    ("D1 / SQLITE", ["D1 / SQLITE"], "DATABASES"),
-    ("NODE.JS", ["NODE.JS"], "TOOLING"),
-    ("GIT & GITHUB", ["GIT & GITHUB"], "VERSION CONTROL"),
-    ("CISCO PACKET TRACER", ["CISCO PACKET", "TRACER"], "NETWORK DESIGN"),
-    ("LINUX & BASH", ["LINUX & BASH"], "COMMAND LINE"),
+    ("JAVA 21", "CONSOLE APPS"),
+    ("JAVASCRIPT", "WEB APPS"),
+    ("HTML & CSS", "INTERFACES"),
+    ("WORKERS", "ON CLOUDFLARE"),
+    ("D1 / SQLITE", "DATABASES"),
+    ("NODE.JS", "TOOLING"),
+    ("GIT & GITHUB", "VERSION CONTROL"),
+    ("PACKET TRACER", "NETWORK DESIGN"),
+    ("LINUX & BASH", "COMMAND LINE"),
 ]
+
+def badge(x, y, size, slugs):
+    """Identical rounded-square badge for every tool, holding its real-brand-colour logo (two small logos when a tile has two)."""
+    out = [f'<rect x="{f1(x)}" y="{f1(y)}" width="{size}" height="{size}" rx="{size*0.24:.1f}" fill="{INK2}"/>']
+    n = len(slugs)
+    ls = size * (0.56 if n == 1 else 0.37)
+    gap = size * 0.08
+    tot = n * ls + (n - 1) * gap
+    ix = x + (size - tot) / 2
+    iy = y + (size - ls) / 2
+    for slug in slugs:
+        out.append(f'<path transform="translate({f1(ix)} {f1(iy)}) scale({ls/24:.4f})" d="{ICONS[slug]["d"]}" fill="{ICONS[slug]["color"]}"/>')
+        ix += ls + gap
+    return "".join(out)
 
 def build():
     W = 1200
-    GAP = 12
-    PAD = 12                             # plate padding around the tile grid
-    TW = (W - 2 * PAD - 4 * GAP) / 5
-    PX = 14                              # tile padding left/right
-    NS, CS = 44, 26                      # name and caption sizes
-    CTR = 0.8                            # caption tracking (about 0.03em): keeps "CONSOLE APPS" on one line
-    inner = TW - 2 * PX
-    TH = 274
-    PT, PB = ICON_Y + ICON + 16, 24
-    H = 2 * TH + GAP + 2 * PAD
+    GAP, PAD = 12, 12
+    COLS = 3
+    TW = (W - 2 * PAD - (COLS - 1) * GAP) / COLS
+    TH = 116
+    BS = 72                              # badge size, the same for every tile
+    BX = 20
+    TX = BX + BS + 18
+    NS, CS = 38, 24
+    CTR = 2.4
+    inner = TW - TX - 12
+    rows = math.ceil(len(TILES) / COLS)
+    H = rows * TH + (rows - 1) * GAP + 2 * PAD
     cycle = 18
     css = (".hl{opacity:0}.hl0{opacity:1}"
            ".hl{animation:step 18s ease-in-out infinite}"
            "@keyframes step{0%,7%{opacity:1}12%,96%{opacity:0}100%{opacity:1}}" + RM)
-    # the animation only applies when motion is allowed; the static rule above keeps tile 1 lit
     o = [svg_open(W, H, "Technology stack",
                   "Nine tools: Java 21, JavaScript, HTML and CSS, Cloudflare Workers, D1 and SQLite, Node.js, Git and GitHub, Cisco Packet Tracer, Linux and Bash.", css)]
     o.append(f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="16" fill="{INK}" stroke="{INK2}"/>')
-    name_base1 = PT + CAP["bsd"] * NS
+    block = CAP["bsd"] * NS + 14 + CAP["mono"] * CS
+    ntop = (TH - block) / 2
+    nbase = ntop + CAP["bsd"] * NS
+    cbase = nbase + 14 + CAP["mono"] * CS
     hl = []
-    for i, (name, nlines, cap) in enumerate(TILES):
-        col, row = i % 5, i // 5
+    for i, (name, cap_) in enumerate(TILES):
+        col, row = i % COLS, i // COLS
         x0 = PAD + col * (TW + GAP)
         y0 = PAD + row * (TH + GAP)
-        for ln in nlines:
-            assert measure(BSD, ln, NS) <= inner, (ln, measure(BSD, ln, NS), inner)
-        clines = wrap(MONO, cap, CS, inner, CTR)
-        for ln in clines:
-            assert measure(MONO, ln, CS, CTR) <= inner, (ln, measure(MONO, ln, CS, CTR), inner)
+        assert measure(BSD, name, NS) <= inner, (name, measure(BSD, name, NS), inner)
+        assert measure(MONO, cap_, CS, CTR) <= inner, (cap_, measure(MONO, cap_, CS, CTR), inner)
         o.append(f'<g transform="translate({f1(x0)} {f1(y0)})">')
-        o.append(f'<rect x="0.5" y="0.5" width="{f1(TW-1)}" height="{TH-1}" rx="12" fill="{INK}" stroke="{INK2}" stroke-width="1"/>')
-        ix = PX
-        for slug in TILE_ICONS[name]:
-            o.append(f'<path transform="translate({f1(ix)} {ICON_Y}) scale({ICON/24:.4f})" d="{ICONS[slug]["d"]}" fill="{PAPER}"/>')
-            ix += ICON + 16
-        for k, ln in enumerate(nlines):
-            o.append(T(BSD, ln, NS, PX - 1, name_base1 + k * 46, PAPER))
-        cb = TH - PB - (len(clines) - 1) * 32
-        for k, ln in enumerate(clines):
-            o.append(T(MONO, ln, CS, PX, cb + k * 32, LINE, CTR))
+        o.append(f'<rect x="0.5" y="0.5" width="{f1(TW-1)}" height="{TH-1}" rx="14" fill="{INK}" stroke="{INK2}" stroke-width="1"/>')
+        o.append(badge(BX, (TH - BS) / 2, BS, TILE_ICONS[name]))
+        o.append(T(BSD, name, NS, TX - 1, nbase, PAPER))
+        o.append(T(MONO, cap_, CS, TX, cbase, LINE, CTR))
         o.append("</g>")
         delay = -(cycle - 2 * i)
         hl.append(f'<rect class="hl{" hl0" if i == 0 else ""}" style="animation-delay:{delay}s" x="{f1(x0+1)}" y="{f1(y0+1)}" '
-                  f'width="{f1(TW-2)}" height="{TH-2}" rx="11.5" fill="none" stroke="{LIME}" stroke-width="2"/>')
+                  f'width="{f1(TW-2)}" height="{TH-2}" rx="13.5" fill="none" stroke="{LIME}" stroke-width="2"/>')
     o.extend(hl)
     o.append("</svg>")
     print("stack: tile", round(TW, 1), "x", TH, "canvas", W, "x", H)

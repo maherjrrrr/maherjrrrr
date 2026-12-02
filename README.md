@@ -6,13 +6,30 @@
   <img src="assets/section-01.svg" alt="01 — About me" width="100%">
 </p>
 
-**Omar Ahmed Maher.** Co-founder and CEO of [O2S Labs](https://otwoslabs.com), a tech solutions company. I'm studying **Cybersecurity & Networks** at the **University of East London**, between Cairo and London.
+<p align="center">
+  <b>Omar Ahmed Maher.</b> Co-founder and CEO of <a href="https://otwoslabs.com">O2S Labs</a>, a tech solutions company.<br>
+  I'm studying <b>Cybersecurity &amp; Networks</b> at the <b>University of East London</b>, between Cairo and London.
+</p>
 
-I like software that is secure by design: hashed passwords, locked-out guessers, role-based access, every input checked. I also design networks that keep teams and visitors apart, and then test that they really are.
+<p align="center">
+  I like software that is secure by design: hashed passwords, locked-out guessers, role-based access, every input checked.<br>
+  I also design networks that keep teams and visitors apart, and then test that they really are.
+</p>
 
-- **Secure software:** salted PBKDF2 password hashing, lockout after repeated wrong passwords, idle sign-out, least-privilege roles, owner-only data files, errors that never leak details.
-- **Networking:** VLAN segmentation, router-on-a-stick, DHCP, NAT and ACLs, built and tested in Cisco Packet Tracer.
-- **Testing:** every rule is backed by a test, and the tests are checked by breaking the rules on purpose.
+<p align="center">
+  <b>Secure software</b><br>
+  Salted PBKDF2 password hashing, lockout after repeated wrong passwords, idle sign-out, least-privilege roles, owner-only data files, errors that never leak details.
+</p>
+
+<p align="center">
+  <b>Networking</b><br>
+  VLAN segmentation, router-on-a-stick, DHCP, NAT and ACLs, built and tested in Cisco Packet Tracer.
+</p>
+
+<p align="center">
+  <b>Testing</b><br>
+  Every rule is backed by a test, and the tests are checked by breaking the rules on purpose.
+</p>
 
 <p align="center">
   <img src="assets/section-02.svg" alt="02 — What we do" width="100%">
@@ -54,7 +71,9 @@ I like software that is secure by design: hashed passwords, locked-out guessers,
   <img src="assets/section-06.svg" alt="06 — Get in touch" width="100%">
 </p>
 
-**Email:** [maher@otwoslabs.com](mailto:maher@otwoslabs.com) &nbsp;·&nbsp; **Website:** [otwoslabs.com](https://otwoslabs.com) &nbsp;·&nbsp; **Based in:** CAI / LDN
+<p align="center">
+  <b>Email:</b> <a href="mailto:maher@otwoslabs.com">maher@otwoslabs.com</a> &nbsp;·&nbsp; <b>Website:</b> <a href="https://otwoslabs.com">otwoslabs.com</a> &nbsp;·&nbsp; <b>Based in:</b> CAI / LDN
+</p>
 
 <p align="center">
   <img src="assets/footer.svg" alt="" width="100%">

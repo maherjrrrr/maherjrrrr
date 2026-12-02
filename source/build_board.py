@@ -1,7 +1,8 @@
 """Animated contribution board: the owner's real contribution calendar (source/data/contributions.json) drawn in the brand palette.
 Run by hand or by the GitHub Action (.github/workflows/contributions.yml). Output: ../assets/contributions.svg
 Data format: {"total": int, "updated": "YYYY-MM-DD" (optional), "weeks": [{"days": [{"date": "YYYY-MM-DD", "level": 0-4}, ...]}, ...]}
-Motion: a lime scan line sweeps across the board; cells that have activity glow as it passes, then the board rests (9 s loop)."""
+Motion: a snake (like the old phone game) crosses the board, eats every lit square and grows by one block each time;
+the squares grow back and it starts again. Pure CSS, no scripts: every segment shares one path animation with a time delay."""
 import json, os, sys, datetime
 from brand import *
 
@@ -40,24 +41,97 @@ def build(data_path=None):
             if i <= n - 3:
                 md, _ = text_d(MONO, MONTHS[d0.month - 1], 24, gx0 + i * pitch, gy0 - 18, 2.4)
                 out.append(f'<path d="{md}" fill="{LINE}" opacity=".8"/>')
-    # --- static cells (every cell once) via <use>
+    # --- cells
     defs = f'<defs><rect id="c" width="{f1(cell)}" height="{f1(cell)}" rx="{r}"/></defs>'
-    base, lit, wave = [], [], []
+    base, active = [], {}
     for i, w in enumerate(weeks):
         x = gx0 + i * pitch
         for d in w["days"]:
             dt = datetime.date.fromisoformat(d["date"]); row = (dt.weekday() + 1) % 7   # Sunday = 0
             y = gy0 + row * rowp; lv = int(d["level"])
-            delay = f"{i * 0.1:.2f}"
             if lv == 0:
                 base.append(f'<use href="#c" x="{f1(x)}" y="{f1(y)}" fill="{INK2}"/>')
-                wave.append(f'<use class="g" href="#c" x="{f1(x)}" y="{f1(y)}" fill="{PAPER}" style="animation-delay:{delay}s"/>')
             else:
                 base.append(f'<use href="#c" x="{f1(x)}" y="{f1(y)}" fill="{LIME}" opacity="{LEVEL_OPACITY[lv]}"/>')
-                lit.append(f'<use class="a" href="#c" x="{f1(x)}" y="{f1(y)}" fill="{LIME}" style="animation-delay:{delay}s"/>')
-    out.append("".join(base)); out.append("".join(wave)); out.append("".join(lit))
-    gh = 7 * rowp - 4.2
-    out.append(f'<rect class="scan" x="{gx0 - 3}" y="{f1(gy0 - 8)}" width="3" height="{f1(gh + 16)}" rx="1.5" fill="{LIME}"/>')
+                active[(i, row)] = (x, y)
+    out.append("".join(base))
+
+    # --- the snake's route: sweep every column that has a lit square top-to-bottom or bottom-to-top (zig-zag), glide straight
+    #     along the top or bottom row through empty columns, then leave on the right. It never crosses itself.
+    cols = sorted({c for c, _ in active})
+    route = [(-1, 0)]                                  # route[i] = cell the head is in after i steps; index 0 = start (just left of the board)
+    row = 0
+    for c in range(0, n):
+        route.append((c, row))
+        if c in cols:
+            tgt = 6 if row == 0 else 0
+            step = 1 if tgt > row else -1
+            while row != tgt:
+                row += step; route.append((c, row))
+    EXIT = n + 5
+    LMAX = min(3 + len(active), 45)                    # snake length: starts at 3, +1 per lit square eaten (capped)
+    for c in range(n, EXIT + 1):
+        route.append((c, row))
+    last = len(route) - 1
+    STEP = 0.075                                        # seconds per square
+    H0 = LMAX                                          # head index at the start of its animation (so no segment needs a negative index)
+
+    def cellpos(c, r_):
+        return gx0 + c * pitch, gy0 + r_ * rowp
+
+    def at(i):                                         # route cell at index i (i < 0: straight left of the start, clamped far outside the board)
+        if i < 0:
+            return (max(-1 + i, -7), 0)
+        return route[min(i, last)]
+
+    # keyframes over the whole timeline k = 0 .. H0 + last (route index i = k - H0), only at corners and ends
+    ks = list(range(0, H0 + last + 1))
+    pts = [at(k - H0) for k in ks]
+    keep = [0] + [m for m in range(1, len(ks) - 1) if (pts[m][0] - pts[m-1][0], pts[m][1] - pts[m-1][1]) != (pts[m+1][0] - pts[m][0], pts[m+1][1] - pts[m][1])] + [len(ks) - 1]
+    D = (H0 + last) * STEP
+    CYC = round(D + 1.4, 1)
+    pct = lambda t: ("%.3f" % (t / CYC * 100)).rstrip("0").rstrip(".")
+    walk = "".join(f"{pct(k * STEP)}%{{transform:translate({f1(cellpos(*pts[k])[0])}px,{f1(cellpos(*pts[k])[1])}px)}}" for k in keep)
+    kf = [f"@keyframes walk{{{walk}}}"]
+    css = [f".sg{{animation:walk {CYC:g}s linear infinite}}.vg{{opacity:0}}"]
+
+    # who is eaten when (time = head arrives), and when each extra segment appears
+    t_exit_last = (last + LMAX) * STEP                 # the final segment has left the board
+    R = pct(t_exit_last + 0.2)                         # squares start growing back here and are all back at the end of the loop
+    eaten = []
+    for i, cc in enumerate(route):
+        if cc in active:
+            eaten.append((i * STEP, cc))
+    eaten.sort()
+    covers = []
+    for m, (t, cc) in enumerate(eaten):
+        x, y = active[cc]
+        kf.append(f"@keyframes e{m}{{0%,{pct(t)}%{{opacity:0}}{pct(t + .01)}%,{R}%{{opacity:1}}100%{{opacity:0}}}}")
+        covers.append(f'<rect class="ec" style="animation:e{m} {CYC:g}s linear infinite" x="{f1(x - .7)}" y="{f1(y - .7)}" width="{f1(cell + 1.4)}" height="{f1(cell + 1.4)}" rx="{r + .7}" fill="{INK2}" opacity="0"/>')
+    css.append(".ec{opacity:0}")
+    # segments: j = 0 is the head. j < 3 exist from the start; segment j >= 3 appears when the (j-2)th square is eaten.
+    segs = []
+    t_end = last * STEP
+    for j in range(LMAX):
+        if j < 3:
+            a, b = None, None
+        else:
+            a = eaten[j - 3][0] if j - 3 < len(eaten) else None
+            b = t_end + j * STEP + 0.05
+        if j >= 3:
+            kf.append(f"@keyframes v{j}{{0%,{pct(a)}%{{opacity:0}}{pct(a + .01)}%,{pct(b)}%{{opacity:1}}{pct(b + .01)}%,100%{{opacity:0}}}}")
+            vis = f"animation:v{j} {CYC:g}s linear infinite"
+        else:
+            vis = ""
+        size = cell + 3 if j == 0 else cell
+        off = -1.5 if j == 0 else 0
+        col = PAPER if j == 0 else LIME
+        segs.append(f'<g class="vg" style="{vis if j >= 3 else "animation:alive " + f"{CYC:g}s linear infinite"}">'
+                    f'<rect class="sg" style="animation-delay:-{f1((H0 - j) * STEP)}s" x="{f1(off)}" y="{f1(off)}" width="{f1(size)}" height="{f1(size)}" rx="{r}" fill="{col}"/></g>')
+    kf.append("@keyframes alive{0%,100%{opacity:1}}")
+    out.append("".join(covers))
+    out.append("".join(reversed(segs)))                # tail first, so the head is drawn on top
+
     # --- legend, centred: LESS [cells] MORE, with the update date under it
     lw = measure(MONO, "LESS", 24, 2.4) + 16 + 5 * (cell + 4.2) - 4.2 + 16 + measure(MONO, "MORE", 24, 2.4)
     x = 600 - lw / 2; ly = H - 54
@@ -72,15 +146,11 @@ def build(data_path=None):
     upd, _ = text_d(MONO, "UPDATED " + f"{updated.day} {MONTHS[updated.month-1]} {updated.year}", 22, 600, H - 18, 2.2, "middle")
     out.append(f'<path d="{upd}" fill="{LINE}" opacity=".6"/>')
 
-    sweep_end = n * 0.1 / CYCLE * 100          # percent of the cycle in which the scan line crosses the board
-    css = (f".g{{animation:gl {CYCLE}s ease-in-out infinite;opacity:0}}.a{{animation:ac {CYCLE}s ease-in-out infinite;opacity:0}}"
-           f".scan{{animation:sc {CYCLE}s linear infinite;opacity:0}}"
-           f"@keyframes gl{{0%,100%{{opacity:0}}3%{{opacity:.10}}10%{{opacity:0}}}}"
-           f"@keyframes ac{{0%,100%{{opacity:0}}3%{{opacity:.95}}13%{{opacity:0}}}}"
-           f"@keyframes sc{{0%{{transform:translateX(0);opacity:0}}1.5%{{opacity:.9}}{sweep_end:.1f}%{{transform:translateX({f1(gx1 - gx0)}px);opacity:.9}}{sweep_end + 2:.1f}%{{opacity:0;transform:translateX({f1(gx1 - gx0)}px)}}100%{{opacity:0}}}}"
-           "@media (prefers-reduced-motion: reduce){*{animation:none!important}.g,.a,.scan{opacity:0!important}}")
-    svg = (svg_open(W, H, f"Contribution board: {total} contributions in the last year", "Each square is a day; brighter lime means more contributions.", css)
+    css_all = "".join(css) + "".join(kf) + "@media (prefers-reduced-motion: reduce){*{animation:none!important}.vg,.ec{opacity:0!important}}"
+    svg = (svg_open(W, H, f"Contribution board: {total} contributions in the last year",
+                    "Each square is a day; brighter lime means more contributions. A snake crosses the board, eats every lit square and grows by one block each time.", css_all)
            + f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="16" fill="{INK}" stroke="{INK2}"/>' + defs + "".join(out) + "</svg>")
+    print(f"snake: {len(active)} lit squares, length 3 to {LMAX}, route {last} steps, loop {CYC:g}s")
     return write("contributions.svg", svg)
 
 if __name__ == "__main__":

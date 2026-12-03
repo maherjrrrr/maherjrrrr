@@ -56,7 +56,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/stack.svg" alt="Java 21, JavaScript, HTML and CSS, Cloudflare Workers, D1 and SQLite, Node.js, Git and GitHub, Cisco Packet Tracer, Linux and Bash." width="100%">
+  <img src="assets/stack.svg" alt="Java 21, JavaScript and TypeScript, HTML and CSS, Astro, Python, Node.js, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Git and GitHub, Cisco Packet Tracer, Linux and Bash." width="100%">
 </p>
 
 <p align="center">

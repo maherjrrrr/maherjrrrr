@@ -6,8 +6,9 @@ from brand import *
 
 ICONS = json.load(open(os.path.join(HERE, 'icons.json')))['icons']
 TILE_ICONS = {
-    'JAVA 21': ['openjdk'], 'JAVASCRIPT': ['javascript'], 'HTML & CSS': ['html5', 'css'],
-    'WORKERS': ['cloudflareworkers'], 'D1 / SQLITE': ['sqlite'], 'NODE.JS': ['nodedotjs'],
+    'JAVA 21': ['openjdk'], 'JS & TYPESCRIPT': ['javascript', 'typescript'], 'HTML & CSS': ['html5', 'css'],
+    'ASTRO': ['astro'], 'PYTHON': ['python'], 'NODE.JS': ['nodedotjs'],
+    'WORKERS': ['cloudflareworkers'], 'D1 / SQLITE': ['sqlite'], 'POSTGRES & DOCKER': ['postgresql', 'docker'],
     'GIT & GITHUB': ['git', 'github'], 'PACKET TRACER': ['cisco'], 'LINUX & BASH': ['linux', 'gnubash'],
 }
 
@@ -36,11 +37,14 @@ def wrap(face, text, size, maxw, tracking=0):
 
 TILES = [
     ("JAVA 21", "CONSOLE APPS"),
-    ("JAVASCRIPT", "WEB APPS"),
+    ("JS & TYPESCRIPT", "WEB APPS"),
     ("HTML & CSS", "INTERFACES"),
+    ("ASTRO", "WEBSITES"),
+    ("PYTHON", "SCRIPTING"),
+    ("NODE.JS", "TOOLING"),
     ("WORKERS", "ON CLOUDFLARE"),
     ("D1 / SQLITE", "DATABASES"),
-    ("NODE.JS", "TOOLING"),
+    ("POSTGRES & DOCKER", "CONTAINERS"),
     ("GIT & GITHUB", "VERSION CONTROL"),
     ("PACKET TRACER", "NETWORK DESIGN"),
     ("LINUX & BASH", "COMMAND LINE"),
@@ -74,12 +78,13 @@ def build():
     inner = TW - TX - 12
     rows = math.ceil(len(TILES) / COLS)
     H = rows * TH + (rows - 1) * GAP + 2 * PAD
-    cycle = 18
+    cycle = 2 * len(TILES)
+    slot = 100 / len(TILES)
     css = (".hl{opacity:0}.hl0{opacity:1}"
-           ".hl{animation:step 18s ease-in-out infinite}"
-           "@keyframes step{0%,7%{opacity:1}12%,96%{opacity:0}100%{opacity:1}}" + RM)
+           f".hl{{animation:step {cycle}s ease-in-out infinite}}"
+           f"@keyframes step{{0%,{slot*.63:.1f}%{{opacity:1}}{slot*1.08:.1f}%,{100-slot*.36:.1f}%{{opacity:0}}100%{{opacity:1}}}}" + RM)
     o = [svg_open(W, H, "Technology stack",
-                  "Nine tools: Java 21, JavaScript, HTML and CSS, Cloudflare Workers, D1 and SQLite, Node.js, Git and GitHub, Cisco Packet Tracer, Linux and Bash.", css)]
+                  "Twelve tools: Java 21, JavaScript and TypeScript, HTML and CSS, Astro, Python, Node.js, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Git and GitHub, Cisco Packet Tracer, Linux and Bash.", css)]
     o.append(f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="16" fill="{INK}" stroke="{INK2}"/>')
     block = CAP["bsd"] * NS + 14 + CAP["mono"] * CS
     ntop = (TH - block) / 2

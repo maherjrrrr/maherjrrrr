@@ -72,7 +72,11 @@
 </p>
 
 <p align="center">
-  <b>Email:</b> <a href="mailto:maher@otwoslabs.com">maher@otwoslabs.com</a> &nbsp;·&nbsp; <b>Website:</b> <a href="https://otwoslabs.com">otwoslabs.com</a> &nbsp;·&nbsp; <b>LinkedIn:</b> <a href="https://www.linkedin.com/in/omar-maher1/">OmarMaher</a> &nbsp;·&nbsp; <b>Based in:</b> CAI / LDN
+  <b>Email:</b> <a href="mailto:maher@otwoslabs.com">maher@otwoslabs.com</a> &nbsp;·&nbsp; <b>Website:</b> <a href="https://otwoslabs.com">otwoslabs.com</a> &nbsp;·&nbsp; <b>Based in:</b> CAI / LDN
+</p>
+
+<p align="center">
+  <b>LinkedIn:</b> <a href="https://www.linkedin.com/in/omar-maher1/">OmarMaher</a> &nbsp; <a href="https://www.linkedin.com/in/omar-maher1/"><img src="assets/linkedin.svg" alt="LinkedIn: Omar Maher" height="30" align="absmiddle"></a>
 </p>
 
 <p align="center">

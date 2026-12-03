@@ -9,6 +9,7 @@ TILE_ICONS = {
     'JAVA 21': ['openjdk'], 'JS & TYPESCRIPT': ['javascript', 'typescript'], 'HTML & CSS': ['html5', 'css'],
     'ASTRO': ['astro'], 'PYTHON': ['python'], 'NODE.JS': ['nodedotjs'],
     'WORKERS': ['cloudflareworkers'], 'D1 / SQLITE': ['sqlite'], 'POSTGRES & DOCKER': ['postgresql', 'docker'],
+    'SUPABASE': ['supabase'], 'RESEND': ['resend'], 'PLAYWRIGHT': ['playwright'],
     'GIT & GITHUB': ['git', 'github'], 'PACKET TRACER': ['cisco'], 'LINUX & BASH': ['linux', 'gnubash'],
 }
 
@@ -45,6 +46,9 @@ TILES = [
     ("WORKERS", "ON CLOUDFLARE"),
     ("D1 / SQLITE", "DATABASES"),
     ("POSTGRES & DOCKER", "CONTAINERS"),
+    ("SUPABASE", "BACK END"),
+    ("RESEND", "EMAIL"),
+    ("PLAYWRIGHT", "BROWSER TESTS"),
     ("GIT & GITHUB", "VERSION CONTROL"),
     ("PACKET TRACER", "NETWORK DESIGN"),
     ("LINUX & BASH", "COMMAND LINE"),
@@ -60,7 +64,14 @@ def badge(x, y, size, slugs):
     ix = x + (size - tot) / 2
     iy = y + (size - ls) / 2
     for slug in slugs:
-        out.append(f'<path transform="translate({f1(ix)} {f1(iy)}) scale({ls/24:.4f})" d="{ICONS[slug]["d"]}" fill="{ICONS[slug]["color"]}"/>')
+        ic = ICONS[slug]
+        if "paths" in ic:                      # multi-colour mark: fit its bounding box into the same square
+            bx, by, bw, bh = ic["box"]
+            sc = ls / max(bw, bh)
+            ox, oy = ix + (ls - bw * sc) / 2 - bx * sc, iy + (ls - bh * sc) / 2 - by * sc
+            out.append(f'<g transform="translate({f1(ox)} {f1(oy)}) scale({sc:.4f})">' + "".join(f'<path d="{d}" fill="{col}"/>' for d, col in ic["paths"]) + "</g>")
+        else:
+            out.append(f'<path transform="translate({f1(ix)} {f1(iy)}) scale({ls/24:.4f})" d="{ic["d"]}" fill="{ic["color"]}"/>')
         ix += ls + gap
     return "".join(out)
 
@@ -84,7 +95,7 @@ def build():
            f".hl{{animation:step {cycle}s ease-in-out infinite}}"
            f"@keyframes step{{0%,{slot*.63:.1f}%{{opacity:1}}{slot*1.08:.1f}%,{100-slot*.36:.1f}%{{opacity:0}}100%{{opacity:1}}}}" + RM)
     o = [svg_open(W, H, "Technology stack",
-                  "Twelve tools: Java 21, JavaScript and TypeScript, HTML and CSS, Astro, Python, Node.js, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Git and GitHub, Cisco Packet Tracer, Linux and Bash.", css)]
+                  "Fifteen tools: Java 21, JavaScript and TypeScript, HTML and CSS, Astro, Python, Node.js, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Supabase, Resend, Playwright, Git and GitHub, Cisco Packet Tracer, Linux and Bash.", css)]
     o.append(f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="16" fill="{INK}" stroke="{INK2}"/>')
     block = CAP["bsd"] * NS + 14 + CAP["mono"] * CS
     ntop = (TH - block) / 2

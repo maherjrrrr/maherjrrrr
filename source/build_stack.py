@@ -9,11 +9,16 @@ TILE_ICONS = {
     'JAVA 21': ['openjdk'], 'JS & TYPESCRIPT': ['javascript', 'typescript'], 'HTML & CSS': ['html5', 'css'],
     'ASTRO': ['astro'], 'PYTHON': ['python'], 'NODE.JS': ['nodedotjs'],
     'WORKERS': ['cloudflareworkers'], 'D1 / SQLITE': ['sqlite'], 'POSTGRES & DOCKER': ['postgresql', 'docker'],
-    'SUPABASE': ['supabase'], 'RESEND': ['resend'], 'PLAYWRIGHT': ['playwright'],
+    'SUPABASE & NEON': ['supabase', 'neon'], 'REACT & NEXT.JS': ['react', 'nextdotjs'], 'TAILWIND CSS': ['tailwindcss'], 'VITE & VITEST': ['vite', 'vitest'], 'RESEND': ['resend'], 'PLAYWRIGHT': ['playwright'],
     'GIT & GITHUB': ['git', 'github'], 'PACKET TRACER': ['cisco'], 'LINUX & BASH': ['linux', 'gnubash'],
 }
 
 RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
+
+def trim(d, places):
+    """Shorten the numbers in the TEXT outlines only (they are plain absolute M/L/Q/C commands). Never use on icon paths: compact arc flags like 011.5 would be corrupted."""
+    import re
+    return re.sub(r'-?\d+\.\d+', lambda m: (f"{float(m.group()):.{places}f}".rstrip("0").rstrip(".") if places else str(round(float(m.group())))), d)
 
 def f1(v):
     return ("%.1f" % v).rstrip("0").rstrip(".")
@@ -21,7 +26,7 @@ def f1(v):
 def T(face, text, size, x, y, fill, tracking=0, anchor="start", opacity=None):
     d, w = text_d(face, text, size, x, y, tracking, anchor)
     op = f' fill-opacity="{opacity}"' if opacity else ""
-    return f'<path d="{d}" fill="{fill}"{op}/>'
+    return f'<path d="{trim(d, 0)}" fill="{fill}"{op}/>'
 
 CAP = {"bsd": 0.8, "mono": 0.73}
 
@@ -40,13 +45,16 @@ TILES = [
     ("JAVA 21", "CONSOLE APPS"),
     ("JS & TYPESCRIPT", "WEB APPS"),
     ("HTML & CSS", "INTERFACES"),
+    ("REACT & NEXT.JS", "FRAMEWORKS"),
+    ("TAILWIND CSS", "STYLING"),
+    ("VITE & VITEST", "BUILD, TESTS"),
     ("ASTRO", "WEBSITES"),
     ("PYTHON", "SCRIPTING"),
     ("NODE.JS", "TOOLING"),
     ("WORKERS", "ON CLOUDFLARE"),
     ("D1 / SQLITE", "DATABASES"),
     ("POSTGRES & DOCKER", "CONTAINERS"),
-    ("SUPABASE", "BACK END"),
+    ("SUPABASE & NEON", "BACK ENDS"),
     ("RESEND", "EMAIL"),
     ("PLAYWRIGHT", "BROWSER TESTS"),
     ("GIT & GITHUB", "VERSION CONTROL"),
@@ -95,7 +103,7 @@ def build():
            f".hl{{animation:step {cycle}s ease-in-out infinite}}"
            f"@keyframes step{{0%,{slot*.63:.1f}%{{opacity:1}}{slot*1.08:.1f}%,{100-slot*.36:.1f}%{{opacity:0}}100%{{opacity:1}}}}" + RM)
     o = [svg_open(W, H, "Technology stack",
-                  "Fifteen tools: Java 21, JavaScript and TypeScript, HTML and CSS, Astro, Python, Node.js, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Supabase, Resend, Playwright, Git and GitHub, Cisco Packet Tracer, Linux and Bash.", css)]
+                  "Eighteen tool tiles: Java 21, JavaScript and TypeScript, HTML and CSS, React and Next.js, Tailwind CSS, Vite and Vitest, Astro, Python, Node.js, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Supabase and Neon, Resend, Playwright, Git and GitHub, Cisco Packet Tracer, Linux and Bash.", css)]
     o.append(f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="16" fill="{INK}" stroke="{INK2}"/>')
     block = CAP["bsd"] * NS + 14 + CAP["mono"] * CS
     ntop = (TH - block) / 2

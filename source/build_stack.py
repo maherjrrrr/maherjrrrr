@@ -7,7 +7,7 @@ from brand import *
 ICONS = json.load(open(os.path.join(HERE, 'icons.json')))['icons']
 TILE_ICONS = {
     'JAVA 21': ['openjdk'], 'JS & TYPESCRIPT': ['javascript', 'typescript'], 'HTML & CSS': ['html5', 'css'],
-    'ASTRO': ['astro'], 'PYTHON': ['python'], 'NODE.JS': ['nodedotjs'],
+    'ASTRO': ['astro'], 'PYTHON': ['python'], 'NODE.JS & PNPM': ['nodedotjs', 'pnpm'], 'FASTIFY & ZOD': ['fastify', 'zod'], 'ESLINT & PRETTIER': ['eslint', 'prettier'], 'GITHUB ACTIONS': ['githubactions'],
     'WORKERS': ['cloudflareworkers'], 'D1 / SQLITE': ['sqlite'], 'POSTGRES & DOCKER': ['postgresql', 'docker'],
     'SUPABASE & NEON': ['supabase', 'neon'], 'REACT & NEXT.JS': ['react', 'nextdotjs'], 'TAILWIND CSS': ['tailwindcss'], 'VITE & VITEST': ['vite', 'vitest'], 'RESEND': ['resend'], 'PLAYWRIGHT': ['playwright'],
     'GIT & GITHUB': ['git', 'github'], 'PACKET TRACER': ['cisco'], 'LINUX & BASH': ['linux', 'gnubash'],
@@ -50,13 +50,16 @@ TILES = [
     ("VITE & VITEST", "BUILD, TESTS"),
     ("ASTRO", "WEBSITES"),
     ("PYTHON", "SCRIPTING"),
-    ("NODE.JS", "TOOLING"),
+    ("NODE.JS & PNPM", "TOOLING"),
+    ("FASTIFY & ZOD", "API, VALIDATION"),
     ("WORKERS", "ON CLOUDFLARE"),
     ("D1 / SQLITE", "DATABASES"),
     ("POSTGRES & DOCKER", "CONTAINERS"),
     ("SUPABASE & NEON", "BACK ENDS"),
     ("RESEND", "EMAIL"),
     ("PLAYWRIGHT", "BROWSER TESTS"),
+    ("ESLINT & PRETTIER", "CODE QUALITY"),
+    ("GITHUB ACTIONS", "AUTOMATION"),
     ("GIT & GITHUB", "VERSION CONTROL"),
     ("PACKET TRACER", "NETWORK DESIGN"),
     ("LINUX & BASH", "COMMAND LINE"),
@@ -103,7 +106,7 @@ def build():
            f".hl{{animation:step {cycle}s ease-in-out infinite}}"
            f"@keyframes step{{0%,{slot*.63:.1f}%{{opacity:1}}{slot*1.08:.1f}%,{100-slot*.36:.1f}%{{opacity:0}}100%{{opacity:1}}}}" + RM)
     o = [svg_open(W, H, "Technology stack",
-                  "Eighteen tool tiles: Java 21, JavaScript and TypeScript, HTML and CSS, React and Next.js, Tailwind CSS, Vite and Vitest, Astro, Python, Node.js, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Supabase and Neon, Resend, Playwright, Git and GitHub, Cisco Packet Tracer, Linux and Bash.", css)]
+                  "Twenty-one tool tiles: Java 21, JavaScript and TypeScript, HTML and CSS, React and Next.js, Tailwind CSS, Vite and Vitest, Astro, Python, Node.js and pnpm, Fastify and Zod, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Supabase and Neon, Resend, Playwright, ESLint and Prettier, GitHub Actions, Git and GitHub, Cisco Packet Tracer, Linux and Bash.", css)]
     o.append(f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="16" fill="{INK}" stroke="{INK2}"/>')
     block = CAP["bsd"] * NS + 14 + CAP["mono"] * CS
     ntop = (TH - block) / 2

@@ -56,7 +56,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/stack.svg" alt="Java 21, JavaScript and TypeScript, HTML and CSS, React and Next.js, Tailwind CSS, Vite and Vitest, Astro, Python, Node.js, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Supabase and Neon, Resend, Playwright, Git and GitHub, Cisco Packet Tracer, Linux and Bash." width="100%">
+  <img src="assets/stack.svg" alt="Java 21, JavaScript and TypeScript, HTML and CSS, React and Next.js, Tailwind CSS, Vite and Vitest, Astro, Python, Node.js and pnpm, Fastify and Zod, Cloudflare Workers, D1 and SQLite, PostgreSQL and Docker, Supabase and Neon, Resend, Playwright, ESLint and Prettier, GitHub Actions, Git and GitHub, Cisco Packet Tracer, Linux and Bash." width="100%">
 </p>
 
 <p align="center">
